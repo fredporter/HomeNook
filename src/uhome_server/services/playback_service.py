@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import urllib.error
 import urllib.request
 import uuid
 from datetime import datetime, timezone
@@ -66,27 +67,43 @@ def _uhome_workspace_fields() -> dict[str, str]:
     return workspace.read_fields("settings", "uhome")
 
 
-def probe_sessions() -> tuple[Optional[list[dict[str, Any]]], Optional[str]]:
+def probe_sessions() -> tuple[Optional[list[dict[str, Any]]], Optional[str], Optional[str]]:
     """Read the provider's current sessions.
 
-    Returns ``(sessions, issue)``. ``issue`` is set when playback cannot be
-    observed at all (not configured, unreachable, or an unusable payload), so a
-    caller never mistakes "no answer" for "nothing playing". This is the single
-    probe shared by ``get_status()`` and ``reconcile()`` — no second client.
+    Returns ``(sessions, issue, issue_kind)``. ``issue`` is set when playback
+    cannot be observed at all, so a caller never mistakes "no answer" for
+    "nothing playing". ``issue_kind`` says *why*: ``not_configured``,
+    ``auth_failed`` (Jellyfin answered but rejected the API key — wrong
+    credentials), ``unreachable`` (provider could not be contacted), or
+    ``bad_payload``. This is the single probe shared by ``get_status()`` and
+    ``reconcile()`` — no second client. Credentials are never echoed.
     """
     base_url = _jellyfin_base_url()
     api_key = _jellyfin_api_key()
     if not base_url or not api_key:
-        return None, "Jellyfin URL and API key are required to observe playback sessions."
+        return (
+            None,
+            "Jellyfin URL and API key are required to observe playback sessions.",
+            "not_configured",
+        )
+    url = f"{base_url.rstrip('/')}/Sessions?api_key={api_key}"
     try:
-        url = f"{base_url.rstrip('/')}/Sessions?api_key={api_key}"
         with urllib.request.urlopen(url, timeout=3) as resp:
             payload = json.loads(resp.read())
+    except urllib.error.HTTPError as exc:
+        if exc.code in (401, 403):
+            return (
+                None,
+                f"Jellyfin rejected the configured API key (HTTP {exc.code}); "
+                "check JELLYFIN_API_KEY.",
+                "auth_failed",
+            )
+        return None, f"Jellyfin request failed (HTTP {exc.code}).", "unreachable"
     except Exception as exc:  # noqa: BLE001 - provider errors are data, not crashes
-        return None, str(exc)
+        return None, str(exc), "unreachable"
     if not isinstance(payload, list):
-        return None, "Unexpected Jellyfin sessions payload (expected a JSON array)."
-    return payload, None
+        return None, "Unexpected Jellyfin sessions payload (expected a JSON array).", "bad_payload"
+    return payload, None, None
 
 
 def _item_id_from_session(session: dict[str, Any]) -> str:
@@ -185,10 +202,11 @@ class PlaybackService:
                 result["note"] = "Set JELLYFIN_API_KEY to enable live playback status."
             return result
 
-        sessions, issue = probe_sessions()
+        sessions, issue, issue_kind = probe_sessions()
         if issue is not None:
             result["jellyfin_reachable"] = False
             result["issue"] = issue
+            result["issue_kind"] = issue_kind
             return result
         active = [session for session in sessions or [] if session.get("NowPlayingItem")]
         result["active_sessions"] = [
@@ -281,7 +299,7 @@ class PlaybackService:
         if not pending:
             return {"success": True, "reconciled": 0, "results": [], "queue": queue}
 
-        sessions, issue = probe_sessions()
+        sessions, issue, issue_kind = probe_sessions()
         results: list[dict[str, Any]] = []
         for entry in pending:
             if str(entry.get("status") or "queued") == "queued":
@@ -294,6 +312,7 @@ class PlaybackService:
                 entry["status"] = "failed"
                 entry["acknowledged"] = False
                 entry["issue"] = issue
+                entry["issue_kind"] = issue_kind
             else:
                 match = _session_matches(sessions or [], str(entry.get("item_id") or ""))
                 if match is not None:
@@ -306,6 +325,7 @@ class PlaybackService:
                         "title": (match.get("NowPlayingItem") or {}).get("Name"),
                     }
                     entry.pop("issue", None)
+                    entry.pop("issue_kind", None)
                 elif _handoff_expired(entry, moment, window):
                     entry["status"] = "timeout"
                     entry["acknowledged"] = False
@@ -326,6 +346,7 @@ class PlaybackService:
                     "acknowledged": bool(entry.get("acknowledged")),
                     "attempts": entry["attempts"],
                     "issue": entry.get("issue"),
+                    "issue_kind": entry.get("issue_kind"),
                 }
             )
 
