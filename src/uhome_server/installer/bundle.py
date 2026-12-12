@@ -8,7 +8,18 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-BUNDLE_MANIFEST_FILENAME = "uhome-bundle.json"
+#: Canonical manifest filename (Round 2, D2-Q4). ``uhome-bundle.json``
+#: stays the compatibility alias: a bundle directory carrying only the old
+#: name still reads, and the new name wins when both are present. Rollback
+#: is renaming the file back — the reader accepts either name.
+BUNDLE_MANIFEST_FILENAME = "homenook-bundle.json"
+LEGACY_BUNDLE_MANIFEST_FILENAME = "uhome-bundle.json"
+#: Every filename a bundle directory may carry its manifest under, in
+#: precedence order.
+BUNDLE_MANIFEST_FILENAMES: tuple[str, ...] = (
+    BUNDLE_MANIFEST_FILENAME,
+    LEGACY_BUNDLE_MANIFEST_FILENAME,
+)
 ROLLBACK_FILENAME = "rollback.json"
 BUNDLE_SCHEMA_VERSION = "1.0"
 UHOME_COMPONENT_IDS = ["jellyfin", "comskip", "hdhomerun_config", "udos_uhome"]
@@ -144,9 +155,22 @@ def write_bundle_manifest(bundle_dir: Path, manifest: UHOMEBundleManifest) -> Pa
     return out
 
 
+def find_bundle_manifest_path(bundle_dir: Path) -> Path | None:
+    """The manifest file in ``bundle_dir``, canonical name first.
+
+    A directory carrying only the legacy ``uhome-bundle.json`` resolves to
+    that file, so bundles published before Round 2 stay installable.
+    """
+    for filename in BUNDLE_MANIFEST_FILENAMES:
+        candidate = bundle_dir / filename
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def read_bundle_manifest(bundle_dir: Path) -> UHOMEBundleManifest | None:
-    path = bundle_dir / BUNDLE_MANIFEST_FILENAME
-    if not path.exists():
+    path = find_bundle_manifest_path(bundle_dir)
+    if path is None:
         return None
     try:
         data = json.loads(path.read_text(encoding="utf-8"))

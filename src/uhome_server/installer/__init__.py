@@ -2,7 +2,9 @@
 
 from uhome_server.installer.bundle import (
     BUNDLE_MANIFEST_FILENAME,
+    BUNDLE_MANIFEST_FILENAMES,
     BUNDLE_SCHEMA_VERSION,
+    LEGACY_BUNDLE_MANIFEST_FILENAME,
     ROLLBACK_FILENAME,
     UHOME_COMPONENT_IDS,
     BundleVerifyResult,
@@ -11,6 +13,7 @@ from uhome_server.installer.bundle import (
     UHOMEHostProfileRef,
     UHOMERollbackRecord,
     compute_checksum,
+    find_bundle_manifest_path,
     read_bundle_manifest,
     read_rollback_record,
     verify_bundle,
@@ -52,7 +55,9 @@ from uhome_server.installer.staging import UHOMEStagedArtifacts, stage_install_a
 
 __all__ = [
     "BUNDLE_MANIFEST_FILENAME",
+    "BUNDLE_MANIFEST_FILENAMES",
     "BUNDLE_SCHEMA_VERSION",
+    "LEGACY_BUNDLE_MANIFEST_FILENAME",
     "ROLLBACK_FILENAME",
     "UHOME_COMPONENT_IDS",
     "BundleVerifyResult",
@@ -61,6 +66,7 @@ __all__ = [
     "UHOMEBundleManifest",
     "UHOMERollbackRecord",
     "compute_checksum",
+    "find_bundle_manifest_path",
     "read_bundle_manifest",
     "read_rollback_record",
     "verify_bundle",

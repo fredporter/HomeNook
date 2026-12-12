@@ -8,9 +8,11 @@ from pathlib import Path
 from typing import Any
 
 from uhome_server.installer.bundle import (
+    BUNDLE_MANIFEST_FILENAME,
     BundleVerifyResult,
     UHOMEBundleManifest,
     UHOMERollbackRecord,
+    find_bundle_manifest_path,
     read_bundle_manifest,
     verify_bundle,
 )
@@ -294,14 +296,18 @@ def build_uhome_install_plan(
                 phase=InstallPhase.VERIFY,
                 action="read_bundle_manifest",
                 description="Read bundle manifest.",
-                params={"path": str(bundle_dir / "uhome-bundle.json")},
+                params={
+                    "path": str(
+                        find_bundle_manifest_path(bundle_dir) or bundle_dir / BUNDLE_MANIFEST_FILENAME
+                    )
+                },
             )
         )
         return UHOMEInstallPlan(
             bundle_dir=str(bundle_dir),
             dry_run=opts.dry_run,
             preflight_result=preflight_result,
-            verify_result=BundleVerifyResult(valid=False, missing=["uhome-bundle.json"]),
+            verify_result=BundleVerifyResult(valid=False, missing=[BUNDLE_MANIFEST_FILENAME]),
             host_profile_id=None,
             steps=steps,
             ready=False,

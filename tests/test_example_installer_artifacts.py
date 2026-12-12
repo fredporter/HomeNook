@@ -14,6 +14,7 @@ from uhome_server.installer.bundle import (
     UHOMEBundleComponent,
     UHOMEBundleManifest,
     UHOMEHostProfileRef,
+    find_bundle_manifest_path,
     read_bundle_manifest,
     verify_bundle,
 )
@@ -159,7 +160,7 @@ def test_copied_bundle_with_a_tampered_component_is_rejected(tmp_path):
 
 def _example_bundle_dirs():
     root = get_repo_root() / "examples" / "installer" / "bundles"
-    return sorted(path for path in root.iterdir() if (path / "uhome-bundle.json").is_file())
+    return sorted(path for path in root.iterdir() if find_bundle_manifest_path(path))
 
 
 def test_example_bundles_declare_themselves_synthetic():

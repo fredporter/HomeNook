@@ -4,8 +4,9 @@
 The examples are illustrations, not vendor binaries: every component payload is a
 tiny, deterministic tar.gz whose bytes depend only on the component identity.
 Running this script is idempotent, so the hashes committed in
-`examples/installer/bundles/*/uhome-bundle.json` can be reproduced on any machine
-and the example bundles verify on a fresh clone.
+`examples/installer/bundles/*/homenook-bundle.json` can be reproduced on any machine
+and the example bundles verify on a fresh clone. A legacy `uhome-bundle.json`
+manifest is read as a fallback and migrated to the canonical name on write.
 
 Every manifest is stamped `synthetic: true` and every component carries the
 reserved `synthetic-fixture` provenance marker, so verification can never mistake
@@ -29,8 +30,10 @@ BUNDLES_ROOT = REPO_ROOT / "examples" / "installer" / "bundles"
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from uhome_server.installer.bundle import (  # noqa: E402
+    BUNDLE_MANIFEST_FILENAME,
     SYNTHETIC_LICENCE,
     SYNTHETIC_PROVENANCE,
+    find_bundle_manifest_path,
 )
 
 README_TEMPLATE = """HomeNook example component payload — SYNTHETIC FIXTURE
@@ -70,8 +73,12 @@ def payload_bytes(component: dict, bundle_id: str) -> bytes:
 
 
 def rebuild(bundle_dir: Path) -> None:
-    manifest_path = bundle_dir / "uhome-bundle.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    # Accept either manifest name on read; always write the canonical one.
+    source_path = find_bundle_manifest_path(bundle_dir)
+    if source_path is None:
+        source_path = bundle_dir / BUNDLE_MANIFEST_FILENAME
+    manifest_path = bundle_dir / BUNDLE_MANIFEST_FILENAME
+    manifest = json.loads(source_path.read_text(encoding="utf-8"))
     bundle_id = manifest["bundle_id"]
     manifest["synthetic"] = True
     for component in manifest.get("components", []):
@@ -88,9 +95,7 @@ def rebuild(bundle_dir: Path) -> None:
 
 
 def main() -> None:
-    bundles = sorted(
-        path for path in BUNDLES_ROOT.iterdir() if (path / "uhome-bundle.json").is_file()
-    )
+    bundles = sorted(path for path in BUNDLES_ROOT.iterdir() if find_bundle_manifest_path(path))
     if not bundles:
         raise SystemExit(f"No example bundles found under {BUNDLES_ROOT}")
     for bundle_dir in bundles:

@@ -18,7 +18,11 @@ from uhome_server.config import (
     load_sync_record_contract,
     load_sync_record_schema,
 )
-from uhome_server.installer.bundle import read_bundle_manifest, verify_bundle
+from uhome_server.installer.bundle import (
+    BUNDLE_MANIFEST_FILENAME,
+    read_bundle_manifest,
+    verify_bundle,
+)
 from uhome_server.installer.executor import execute_staged_install
 from uhome_server.installer.health import run_promoted_health_checks
 from uhome_server.installer.live_apply import run_ubuntu_apply_plan
@@ -127,7 +131,7 @@ def installer_main(argv: list[str] | None = None) -> int:
         "verify-bundle", help="Verify bundle artifacts against the manifest."
     )
     verify_parser.add_argument(
-        "--bundle-dir", required=True, help="Directory containing uhome-bundle.json."
+        "--bundle-dir", required=True, help="Directory containing homenook-bundle.json (uhome-bundle.json also accepted)."
     )
     verify_parser.add_argument(
         "--require-distributable",
@@ -143,7 +147,7 @@ def installer_main(argv: list[str] | None = None) -> int:
         "plan", help="Build a uHOME install plan from a bundle and hardware probe."
     )
     plan_parser.add_argument(
-        "--bundle-dir", required=True, help="Directory containing uhome-bundle.json."
+        "--bundle-dir", required=True, help="Directory containing homenook-bundle.json (uhome-bundle.json also accepted)."
     )
     plan_parser.add_argument("--probe", required=True, help="Path to a hardware probe JSON object.")
     plan_parser.add_argument(
@@ -163,7 +167,7 @@ def installer_main(argv: list[str] | None = None) -> int:
 
     stage_parser = subparsers.add_parser("stage", help="Materialize a staged installer directory.")
     stage_parser.add_argument(
-        "--bundle-dir", required=True, help="Directory containing uhome-bundle.json."
+        "--bundle-dir", required=True, help="Directory containing homenook-bundle.json (uhome-bundle.json also accepted)."
     )
     stage_parser.add_argument(
         "--probe", required=True, help="Path to a hardware probe JSON object."
@@ -281,7 +285,7 @@ def installer_main(argv: list[str] | None = None) -> int:
             _write_output(
                 {
                     "valid": False,
-                    "missing": ["uhome-bundle.json"],
+                    "missing": [BUNDLE_MANIFEST_FILENAME],
                     "corrupt": [],
                     "warnings": [],
                     "distributable_gaps": [],

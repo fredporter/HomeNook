@@ -1,16 +1,19 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 
 from uhome_server.installer.bundle import (
     BUNDLE_MANIFEST_FILENAME,
     BUNDLE_SCHEMA_VERSION,
+    LEGACY_BUNDLE_MANIFEST_FILENAME,
     UHOMEBundleComponent,
     UHOMEBundleManifest,
     UHOMEHostProfileRef,
     UHOMERollbackRecord,
     compute_checksum,
+    find_bundle_manifest_path,
     read_bundle_manifest,
     read_rollback_record,
     verify_bundle,
@@ -113,6 +116,36 @@ def test_write_and_read_bundle_manifest(tmp_path):
     assert loaded.bundle_id == manifest.bundle_id
     assert loaded.host_profile is not None
     assert loaded.host_profile.profile_id == "standalone-linux"
+
+
+def test_read_bundle_manifest_accepts_the_legacy_filename(tmp_path):
+    """Round 2 (D2-Q4): a pre-rename bundle directory still reads."""
+    manifest = _minimal_manifest(tmp_path)
+    legacy_path = tmp_path / LEGACY_BUNDLE_MANIFEST_FILENAME
+    legacy_path.write_text(json.dumps(manifest.to_dict(), indent=2), encoding="utf-8")
+
+    assert BUNDLE_MANIFEST_FILENAME == "homenook-bundle.json"
+    assert find_bundle_manifest_path(tmp_path) == legacy_path
+    loaded = read_bundle_manifest(tmp_path)
+    assert loaded is not None
+    assert loaded.bundle_id == manifest.bundle_id
+
+
+def test_canonical_bundle_manifest_wins_over_the_legacy_one(tmp_path):
+    manifest = _minimal_manifest(tmp_path)
+    (tmp_path / BUNDLE_MANIFEST_FILENAME).write_text(
+        json.dumps(manifest.to_dict(), indent=2), encoding="utf-8"
+    )
+    legacy_manifest = _minimal_manifest(tmp_path)
+    legacy_manifest.bundle_id = "legacy-bundle"
+    (tmp_path / LEGACY_BUNDLE_MANIFEST_FILENAME).write_text(
+        json.dumps(legacy_manifest.to_dict(), indent=2), encoding="utf-8"
+    )
+
+    assert find_bundle_manifest_path(tmp_path) == tmp_path / BUNDLE_MANIFEST_FILENAME
+    loaded = read_bundle_manifest(tmp_path)
+    assert loaded is not None
+    assert loaded.bundle_id == manifest.bundle_id
 
 
 def test_write_and_read_rollback_record(tmp_path):

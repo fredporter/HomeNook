@@ -15,7 +15,7 @@ tree. It runs the same five commands a manual or Sonic install runs:
 verify-bundle -> plan -> stage -> execute-stage -> apply-target
 ```
 
-- **Bundle** — `uhome-bundle.json` plus per-component `sha256` digests,
+- **Bundle** — `homenook-bundle.json` (legacy `uhome-bundle.json` still accepted) plus per-component `sha256` digests,
   provenance, licence and source URL (see
   [RELEASE-POLICY](./RELEASE-POLICY.md#distribution-artifact-contract-shared-with-sonic))
 - **HomeNook API** — `uhome_server` served by uvicorn on port 7890 from
@@ -101,7 +101,7 @@ bash scripts/install.sh --dry-run --bundle-dir ... --probe probe.json
 
 | Flag | Effect |
 |---|---|
-| `--bundle-dir DIR` | Required. Bundle directory containing `uhome-bundle.json` |
+| `--bundle-dir DIR` | Required. Bundle directory containing `homenook-bundle.json` (legacy `uhome-bundle.json` accepted) |
 | `--probe FILE` | Hardware probe JSON (default: bundled standalone probe) |
 | `--allow-synthetic` | Rehearse with a repository fixture bundle |
 | `--dry-run` | Verify + plan only; no root needed |

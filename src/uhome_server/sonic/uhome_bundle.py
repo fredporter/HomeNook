@@ -2,7 +2,9 @@
 
 from uhome_server.installer.bundle import (
     BUNDLE_MANIFEST_FILENAME,
+    BUNDLE_MANIFEST_FILENAMES,
     BUNDLE_SCHEMA_VERSION,
+    LEGACY_BUNDLE_MANIFEST_FILENAME,
     ROLLBACK_FILENAME,
     UHOME_COMPONENT_IDS,
     BundleVerifyResult,
@@ -10,6 +12,7 @@ from uhome_server.installer.bundle import (
     UHOMEBundleManifest,
     UHOMERollbackRecord,
     compute_checksum,
+    find_bundle_manifest_path,
     read_bundle_manifest,
     read_rollback_record,
     verify_bundle,
@@ -23,7 +26,9 @@ _warn_legacy_import("uhome_server.sonic.uhome_bundle", "uhome_server.installer.b
 
 __all__ = [
     "BUNDLE_MANIFEST_FILENAME",
+    "BUNDLE_MANIFEST_FILENAMES",
     "BUNDLE_SCHEMA_VERSION",
+    "LEGACY_BUNDLE_MANIFEST_FILENAME",
     "ROLLBACK_FILENAME",
     "UHOME_COMPONENT_IDS",
     "BundleVerifyResult",
@@ -31,6 +36,7 @@ __all__ = [
     "UHOMEBundleManifest",
     "UHOMERollbackRecord",
     "compute_checksum",
+    "find_bundle_manifest_path",
     "read_bundle_manifest",
     "read_rollback_record",
     "verify_bundle",
