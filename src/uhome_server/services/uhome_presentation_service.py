@@ -24,7 +24,7 @@ class UHomePresentationService:
         self.repo_root = repo_root
         if state_dir:
             self._primary_state_dir = state_dir
-        elif "UDOS_HOME" in os.environ:
+        elif "UDOS_HOME" in os.environ or "HOMENOOK_HOME" in os.environ:
             self._primary_state_dir = get_homenook_state_dir() / "presentation"
         else:
             self._primary_state_dir = self.repo_root / ".udos" / "homenook" / "presentation"

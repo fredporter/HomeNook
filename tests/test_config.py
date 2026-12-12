@@ -19,7 +19,7 @@ def test_runtime_settings_paths(monkeypatch, tmp_path):
     monkeypatch.setenv("JELLYFIN_URL", "http://jellyfin.local:8096")
     monkeypatch.setenv("HA_BRIDGE_ENABLED", "true")
     settings = get_runtime_settings(tmp_path)
-    assert settings.config_path == tmp_path / "memory" / "config" / "uhome.json"
+    assert settings.config_path == tmp_path / "memory" / "config" / "homenook.json"
     assert settings.legacy_config_path == tmp_path / "memory" / "config" / "wizard.json"
     assert settings.ha_bridge_enabled is True
     assert settings.jellyfin_url == "http://jellyfin.local:8096"
@@ -155,6 +155,81 @@ def test_stored_settings_key_still_enables_the_bridge(monkeypatch, tmp_path):
     (config_dir / "uhome.json").write_text(json.dumps({"ha_bridge_enabled": True}), encoding="utf-8")
 
     assert resolve_ha_bridge_enabled(tmp_path) is True
+
+
+# ── Round 2 canonical aliases (homenook.json / HOMENOOK_HOME) ──────────────
+
+
+def test_homenook_json_takes_precedence_over_legacy_files(tmp_path):
+    base = tmp_path / "memory" / "config"
+    base.mkdir(parents=True)
+    (base / "homenook.json").write_text(json.dumps({"origin": "homenook"}), encoding="utf-8")
+    (base / "uhome.json").write_text(json.dumps({"origin": "uhome"}), encoding="utf-8")
+    (base / "wizard.json").write_text(json.dumps({"origin": "wizard"}), encoding="utf-8")
+
+    store = JSONConfigStore(path=base / "homenook.json")
+    assert store.get("origin") == "homenook"
+
+
+def test_legacy_uhome_still_wins_over_wizard(tmp_path):
+    base = tmp_path / "memory" / "config"
+    base.mkdir(parents=True)
+    (base / "uhome.json").write_text(json.dumps({"origin": "uhome"}), encoding="utf-8")
+    (base / "wizard.json").write_text(json.dumps({"origin": "wizard"}), encoding="utf-8")
+
+    store = JSONConfigStore(path=base / "homenook.json")
+    assert store.get("origin") == "uhome"
+
+
+def test_first_write_migrates_legacy_payload_into_homenook_json(tmp_path):
+    base = tmp_path / "memory" / "config"
+    base.mkdir(parents=True)
+    (base / "uhome.json").write_text(json.dumps({"origin": "uhome"}), encoding="utf-8")
+
+    store = JSONConfigStore(path=base / "homenook.json")
+    store.set("JELLYFIN_URL", "http://localhost:8096")
+
+    payload = json.loads((base / "homenook.json").read_text(encoding="utf-8"))
+    assert payload["origin"] == "uhome"
+    assert payload["JELLYFIN_URL"] == "http://localhost:8096"
+    # The legacy file is a fallback, never rewritten by a canonical write.
+    assert json.loads((base / "uhome.json").read_text(encoding="utf-8")) == {"origin": "uhome"}
+
+
+def test_homenook_home_environment_wins_over_udos_home(monkeypatch, tmp_path):
+    monkeypatch.setenv("HOMENOOK_HOME", str(tmp_path / "homenook_home"))
+    monkeypatch.setenv("UDOS_HOME", str(tmp_path / "udos_home"))
+    monkeypatch.setattr("uhome_server.config.get_repo_root", lambda: tmp_path / "repo")
+
+    assert get_udos_home() == tmp_path / "homenook_home"
+
+
+def test_udos_home_still_resolves_when_homenook_home_is_unset(monkeypatch, tmp_path):
+    """Rollback: unsetting HOMENOOK_HOME restores the pre-Round-2 resolution."""
+    monkeypatch.delenv("HOMENOOK_HOME", raising=False)
+    monkeypatch.setenv("UDOS_HOME", str(tmp_path / "udos_home"))
+    monkeypatch.setattr("uhome_server.config.get_repo_root", lambda: tmp_path / "repo")
+
+    assert get_udos_home() == tmp_path / "udos_home"
+
+
+def test_homenook_home_settings_key_wins_over_udos_home_key(monkeypatch, tmp_path):
+    monkeypatch.delenv("HOMENOOK_HOME", raising=False)
+    monkeypatch.delenv("UDOS_HOME", raising=False)
+    monkeypatch.setattr("uhome_server.config.get_repo_root", lambda: tmp_path / "repo")
+    config_dir = tmp_path / "repo" / "memory" / "config"
+    config_dir.mkdir(parents=True)
+    (config_dir / "uhome.json").write_text(
+        json.dumps(
+            {
+                "HOMENOOK_HOME": str(tmp_path / "from_homenook_key"),
+                "UDOS_HOME": str(tmp_path / "from_udos_key"),
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    assert get_udos_home() == tmp_path / "from_homenook_key"
 
 
 def test_runtime_settings_report_token_presence_without_the_value(monkeypatch, tmp_path):

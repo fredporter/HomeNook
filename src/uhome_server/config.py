@@ -31,19 +31,34 @@ def get_template_dir() -> Path:
     return Path(__file__).resolve().parent / "templates"
 
 
+#: Canonical settings filename (Round 2, see
+#: ``docs/decisions/D2-NAMING-COMPATIBILITY.md``). ``uhome.json`` and
+#: ``legacy-uhome.json`` stay readable fallbacks ahead of ``wizard.json``;
+#: the first write through :class:`JSONConfigStore` copies the loaded
+#: payload into the canonical file.
+HOMENOOK_CONFIG_FILENAME = "homenook.json"
+LEGACY_CONFIG_FILENAMES: tuple[str, ...] = ("uhome.json", "legacy-uhome.json")
+
+#: Environment variable naming the ecosystem state root. ``HOMENOOK_HOME``
+#: wins over the shared ``UDOS_HOME``; unsetting it restores the old
+#: resolution exactly (the Round 2 rollback).
+HOMENOOK_HOME_ENV = "HOMENOOK_HOME"
+UDOS_HOME_ENV = "UDOS_HOME"
+
+
 def _configured_udos_home(repo_root: Path | None = None) -> str:
-    """``UDOS_HOME`` declared in this repository's settings file, if any.
+    """State home declared in this repository's settings file, if any.
 
     The settings store is the owning repository's durable declaration of where
     ecosystem state lives. It is read from the same candidate files as
     :class:`JSONConfigStore` so a legacy ``wizard.json`` is still honoured.
+    ``HOMENOOK_HOME`` is read ahead of ``UDOS_HOME`` in each file.
     """
     settings = get_runtime_settings(repo_root)
-    for candidate in (
-        settings.config_path,
-        settings.config_path.with_name("legacy-uhome.json"),
-        settings.legacy_config_path,
-    ):
+    candidates = [settings.config_path]
+    candidates.extend(settings.config_path.with_name(name) for name in LEGACY_CONFIG_FILENAMES)
+    candidates.append(settings.legacy_config_path)
+    for candidate in candidates:
         if not candidate.exists():
             continue
         try:
@@ -52,9 +67,10 @@ def _configured_udos_home(repo_root: Path | None = None) -> str:
             continue
         if not isinstance(data, dict):
             continue
-        value = str(data.get("UDOS_HOME", "") or "").strip()
-        if value:
-            return value
+        for key in (HOMENOOK_HOME_ENV, UDOS_HOME_ENV):
+            value = str(data.get(key, "") or "").strip()
+            if value:
+                return value
     return ""
 
 
@@ -67,7 +83,7 @@ def get_udos_home() -> Path:
     case, so a settings value must not silently override either. Settings still
     supply the path on a host where no unit/env value is present.
     """
-    explicit = os.environ.get("UDOS_HOME")
+    explicit = os.environ.get(HOMENOOK_HOME_ENV) or os.environ.get(UDOS_HOME_ENV)
     if explicit:
         return Path(explicit)
     configured = _configured_udos_home()
@@ -217,6 +233,7 @@ def _stored_ha_bridge_enabled(repo_root: Path | None = None) -> bool:
         return raw in {"1", "true", "yes", "on"}
     config_dir = (repo_root or get_repo_root()) / "memory" / "config"
     for candidate in (
+        config_dir / HOMENOOK_CONFIG_FILENAME,
         config_dir / "uhome.json",
         config_dir / "legacy-uhome.json",
         config_dir / "wizard.json",
@@ -240,7 +257,7 @@ def get_runtime_settings(repo_root: Path | None = None) -> RuntimeSettings:
     repo_root = repo_root or get_repo_root()
     memory_root = repo_root / "memory"
     config_dir = memory_root / "config"
-    config_path = config_dir / "uhome.json"
+    config_path = config_dir / HOMENOOK_CONFIG_FILENAME
     legacy_config_path = config_dir / "wizard.json"
     workspace_settings_dir = memory_root / "workspace" / "settings"
     uhome_bank_dir = memory_root / "bank" / "uhome"
@@ -276,11 +293,14 @@ def bootstrap_runtime(repo_root: Path | None = None) -> dict[str, Any]:
 
     active_config_path = settings.config_path
     if not active_config_path.exists():
-        legacy_uhome = settings.config_path.with_name("legacy-uhome.json")
-        if legacy_uhome.exists():
-            active_config_path = legacy_uhome
-        elif settings.legacy_config_path.exists():
-            active_config_path = settings.legacy_config_path
+        for name in LEGACY_CONFIG_FILENAMES:
+            legacy = settings.config_path.with_name(name)
+            if legacy.exists():
+                active_config_path = legacy
+                break
+        else:
+            if settings.legacy_config_path.exists():
+                active_config_path = settings.legacy_config_path
 
     return {
         "ok": True,
@@ -302,7 +322,14 @@ class JSONConfigStore:
         )
 
     def _config_candidates(self) -> list[Path]:
-        return [self.path, self.path.with_name("legacy-uhome.json"), self.legacy_path]
+        candidates = [self.path]
+        candidates.extend(
+            self.path.with_name(name)
+            for name in LEGACY_CONFIG_FILENAMES
+            if self.path.with_name(name) != self.path
+        )
+        candidates.append(self.legacy_path)
+        return candidates
 
     def _load(self) -> dict[str, Any]:
         active_path = next((p for p in self._config_candidates() if p.exists()), None)
