@@ -2,6 +2,9 @@
 
 import json
 import os
+import subprocess
+import sys
+import urllib.error
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -10,6 +13,7 @@ import pytest
 from uhome_server.config import get_homenook_state_dir
 from uhome_server.services import playback_service
 from uhome_server.services.playback_service import PlaybackService
+from uhome_server.services.session_runner import DesktopSessionRunner
 from uhome_server.services.uhome_presentation_service import UHomePresentationService
 
 
@@ -265,3 +269,168 @@ def test_reconcile_with_an_empty_queue_reports_nothing(tmp_path, monkeypatch):
     monkeypatch.setenv("UDOS_HOME", str(tmp_path / "udos_home"))
     service = PlaybackService(repo_root=tmp_path / "repo")
     assert service.reconcile() == {"success": True, "reconciled": 0, "results": [], "queue": []}
+
+
+# ── HN-03 honest lifecycle: real processes, real provider failures ─────────
+#
+# These spawn genuine short-lived children through the presentation service
+# (the spawner is substituted, never a real Steam binary) and stub the
+# Jellyfin HTTP layer, so process death / spawn failure / wrong credentials /
+# unreachable provider are *observed*, not assumed.
+
+
+def _sleeping_child_spawner(seconds: float):
+    def spawn(_cmd, **_kwargs):
+        return subprocess.Popen(
+            [sys.executable, "-c", f"import time; time.sleep({seconds})"],
+            shell=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+
+    return spawn
+
+
+def test_presentation_spawn_failure_is_recorded_not_started(tmp_path, monkeypatch):
+    monkeypatch.setenv("UDOS_HOME", str(tmp_path / "udos_home"))
+    monkeypatch.setenv("DISPLAY", ":0")
+
+    def _missing_binary(*_args, **_kwargs):
+        raise FileNotFoundError("steam: No such file or directory")
+
+    runner = DesktopSessionRunner(state_dir=tmp_path / "sessions", process_spawner=_missing_binary)
+    service = UHomePresentationService(repo_root=tmp_path / "repo", session_runner=runner)
+
+    payload = service.start("steam-console", launch_process=True)
+    assert payload["lifecycle_state"] == "failed"
+    assert payload["pid"] is None
+    assert "No such file" in payload["issue"]
+
+    status = service.get_status()
+    assert status["running"] is False
+    assert status["lifecycle_state"] == "failed"
+    assert status["focus"] == "console"
+    assert status["issue"]
+
+
+def test_presentation_process_death_is_observed_and_restores_focus(tmp_path, monkeypatch):
+    monkeypatch.setenv("UDOS_HOME", str(tmp_path / "udos_home"))
+    monkeypatch.setenv("DISPLAY", ":0")
+    runner = DesktopSessionRunner(
+        state_dir=tmp_path / "sessions", process_spawner=_sleeping_child_spawner(30)
+    )
+    service = UHomePresentationService(repo_root=tmp_path / "repo", session_runner=runner)
+
+    payload = service.start("steam-console", launch_process=True)
+    assert payload["lifecycle_state"] == "running"
+    assert payload["pid"]
+    assert service.get_status()["running"] is True
+    assert service.get_status()["focus"] == "steam-console"
+
+    # The process dies (e.g. Steam exits/crashes): status must observe it,
+    # never keep reporting the persisted "running" intent.
+    proc = runner.active_session.process
+    proc.terminate()
+    proc.wait(timeout=10)
+
+    status = service.get_status()
+    assert status["running"] is False
+    assert status["lifecycle_state"] in ("exited", "failed")
+    assert status["focus"] == "console"
+    assert runner.current_focus == "uhome-console"
+
+
+def test_presentation_stop_terminates_the_spawned_process(tmp_path, monkeypatch):
+    monkeypatch.setenv("UDOS_HOME", str(tmp_path / "udos_home"))
+    monkeypatch.setenv("DISPLAY", ":0")
+    runner = DesktopSessionRunner(
+        state_dir=tmp_path / "sessions", process_spawner=_sleeping_child_spawner(30)
+    )
+    service = UHomePresentationService(repo_root=tmp_path / "repo", session_runner=runner)
+    service.start("steam-console", launch_process=True)
+    proc = runner.active_session.process
+    assert proc.poll() is None
+
+    stopped = service.stop()
+    assert stopped["lifecycle_state"] == "idle"
+    assert stopped["active_presentation"] is None
+    assert proc.poll() is not None
+
+    status = service.get_status()
+    assert status["running"] is False
+    assert status["focus"] == "console"
+
+
+def test_presentation_requires_a_display_to_launch(tmp_path, monkeypatch):
+    monkeypatch.setenv("UDOS_HOME", str(tmp_path / "udos_home"))
+    monkeypatch.delenv("DISPLAY", raising=False)
+    monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
+    runner = DesktopSessionRunner(
+        state_dir=tmp_path / "sessions", process_spawner=_sleeping_child_spawner(30)
+    )
+    service = UHomePresentationService(repo_root=tmp_path / "repo", session_runner=runner)
+
+    payload = service.start("steam-console", launch_process=True)
+    assert payload["lifecycle_state"] == "failed"
+    assert "DISPLAY" in payload["issue"]
+    assert runner.active_session is None
+
+
+def test_reconcile_distinguishes_wrong_credentials_from_unreachable(
+    tmp_path, monkeypatch, jellyfin_configured
+):
+    monkeypatch.setenv("UDOS_HOME", str(tmp_path / "udos_home"))
+
+    def _reject(url, timeout=None):
+        raise urllib.error.HTTPError(url, 401, "Unauthorized", {}, None)
+
+    monkeypatch.setattr("urllib.request.urlopen", _reject)
+    service = PlaybackService(repo_root=tmp_path / "repo")
+    service.handoff("movie-auth")
+
+    resolved = service.reconcile()["results"][0]
+    assert resolved["status"] == "failed"
+    assert resolved["acknowledged"] is False
+    assert resolved["issue_kind"] == "auth_failed"
+    assert "API key" in resolved["issue"]
+    # Credentials never leak into the reported issue.
+    assert "test-api-key" not in resolved["issue"]
+
+
+def test_get_status_distinguishes_unreachable_provider(
+    tmp_path, monkeypatch, jellyfin_configured
+):
+    monkeypatch.setenv("UDOS_HOME", str(tmp_path / "udos_home"))
+
+    def _down(url, timeout=None):
+        raise OSError("network is unreachable")
+
+    monkeypatch.setattr("urllib.request.urlopen", _down)
+    service = PlaybackService(repo_root=tmp_path / "repo")
+
+    status = service.get_status()
+    assert status["jellyfin_reachable"] is False
+    assert status["issue_kind"] == "unreachable"
+    assert status["active_sessions"] == []
+
+
+def test_queued_handoff_never_claims_playback_without_a_session(
+    tmp_path, monkeypatch, jellyfin_configured
+):
+    """HN-03 invariant: queue acceptance != playback success, in any field."""
+    monkeypatch.setenv("UDOS_HOME", str(tmp_path / "udos_home"))
+    _stub_sessions(monkeypatch, [])  # provider reachable, nothing playing
+    service = PlaybackService(repo_root=tmp_path / "repo")
+
+    queued = service.handoff("never-started-item", target_client="living-room-tv")
+    assert queued["status"] == "queued"
+    assert queued["acknowledged"] is False
+    assert queued["status"] != "playing"
+
+    # Even after a reconcile pass inside the window, it is only "starting".
+    result = service.reconcile(timeout_seconds=300)
+    assert result["results"][0]["status"] == "starting"
+    assert result["results"][0]["acknowledged"] is False
+    stored = service.get_queue()[0]
+    assert stored["status"] != "playing"
+    assert stored["acknowledged"] is False

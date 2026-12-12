@@ -88,15 +88,19 @@ async def media_play(request: Request) -> Response:
     """
     Media playback interface.
     """
+    # No playback has been observed here: this page shows what *would* play
+    # once a handoff is acknowledged by the provider (see
+    # PlaybackService.reconcile). Reporting "playing" before that would be a
+    # claim no session backs up.
     context = {
         "request": request,
         "page_title": "Media Playback",
         "current_playback": {
             "title": "Selected Media",
             "type": "movie",
-            "progress": 45,
+            "progress": 0,
             "duration": "2h 15m",
-            "status": "playing",
+            "status": "queued",
         },
         "playback_controls": [
             {"icon": "⏮️", "action": "rewind", "label": "Rewind"},
