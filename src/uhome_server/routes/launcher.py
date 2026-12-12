@@ -19,6 +19,10 @@ class LauncherStartRequest(BaseModel):
     presentation: Optional[str] = None
     """Presentation mode (thin-gui, steam-console). Uses default if not specified."""
 
+    launch_process: Optional[bool] = None
+    """Spawn the real presentation process (default follows
+    HOMENOOK_LAUNCH_PROCESS). Without it, only launch intent is recorded."""
+
 
 class LauncherResponse(BaseModel):
     """Response for launcher operations."""
@@ -71,16 +75,31 @@ def create_launcher_routes(auth_guard=None) -> APIRouter:
             HTTPException (400): If the requested presentation is invalid.
         """
         try:
-            state = presentation_svc.start(payload.presentation or "")
-            return {
-                "status": "started",
-                "active_presentation": state.get("active_presentation"),
-                "node_role": state.get("node_role"),
-                "updated_at": state.get("updated_at"),
-                "session_id": state.get("session_id"),
-            }
+            state = presentation_svc.start(
+                payload.presentation or "", launch_process=payload.launch_process
+            )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if state.get("lifecycle_state") == "failed":
+            # A recorded failure is a failed launch, not a "started" session.
+            raise HTTPException(
+                status_code=502,
+                detail={
+                    "status": "failed",
+                    "lifecycle_state": "failed",
+                    "active_presentation": state.get("active_presentation"),
+                    "issue": state.get("issue"),
+                },
+            )
+        return {
+            "status": "started" if state.get("lifecycle_state") == "running" else "launching",
+            "lifecycle_state": state.get("lifecycle_state"),
+            "active_presentation": state.get("active_presentation"),
+            "node_role": state.get("node_role"),
+            "updated_at": state.get("updated_at"),
+            "session_id": state.get("session_id"),
+            "pid": state.get("pid"),
+        }
 
     @router.post("/stop")
     async def stop_launcher_session():
@@ -91,11 +110,23 @@ def create_launcher_routes(auth_guard=None) -> APIRouter:
             Updated session state with active presentation set to None.
         """
         state = presentation_svc.stop()
+        if state.get("issue"):
+            raise HTTPException(
+                status_code=502,
+                detail={
+                    "status": "failed",
+                    "lifecycle_state": state.get("lifecycle_state"),
+                    "active_presentation": state.get("active_presentation"),
+                    "issue": state.get("issue"),
+                },
+            )
         return {
             "status": "stopped",
+            "lifecycle_state": state.get("lifecycle_state"),
             "active_presentation": state.get("active_presentation"),
             "node_role": state.get("node_role"),
             "updated_at": state.get("updated_at"),
+            "session_id": state.get("session_id"),
         }
 
     return router

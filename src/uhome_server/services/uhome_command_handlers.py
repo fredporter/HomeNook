@@ -273,17 +273,26 @@ def launcher_status(params: dict[str, Any]) -> dict[str, Any]:
 
 def launcher_start(params: dict[str, Any]) -> dict[str, Any]:
     presentation = str(params.get("presentation") or "").strip()
+    launch_process = params.get("launch_process")
     try:
-        state = _presentation_service().start(presentation)
-        return {
-            "command": "uhome.launcher.start",
-            "success": True,
-            "active_presentation": state.get("active_presentation"),
-            "node_role": state.get("node_role"),
-            "updated_at": state.get("updated_at"),
-        }
+        state = _presentation_service().start(
+            presentation,
+            launch_process=launch_process if isinstance(launch_process, bool) else None,
+        )
     except ValueError as exc:
         return {"command": "uhome.launcher.start", "success": False, "error": str(exc)}
+    failed = state.get("lifecycle_state") == "failed"
+    return {
+        "command": "uhome.launcher.start",
+        "success": not failed,
+        "active_presentation": state.get("active_presentation"),
+        "lifecycle_state": state.get("lifecycle_state"),
+        "node_role": state.get("node_role"),
+        "updated_at": state.get("updated_at"),
+        "session_id": state.get("session_id"),
+        "pid": state.get("pid"),
+        "issue": state.get("issue"),
+    }
 
 
 def launcher_stop(params: dict[str, Any]) -> dict[str, Any]:
@@ -291,10 +300,13 @@ def launcher_stop(params: dict[str, Any]) -> dict[str, Any]:
     state = _presentation_service().stop()
     return {
         "command": "uhome.launcher.stop",
-        "success": True,
+        "success": not state.get("issue"),
         "active_presentation": state.get("active_presentation"),
+        "lifecycle_state": state.get("lifecycle_state"),
         "node_role": state.get("node_role"),
         "updated_at": state.get("updated_at"),
+        "session_id": state.get("session_id"),
+        "issue": state.get("issue"),
     }
 
 

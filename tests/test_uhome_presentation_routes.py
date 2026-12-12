@@ -21,13 +21,15 @@ class _UHomeSvc:
             "node_role_source": "template_workspace",
         }
 
-    def start(self, presentation):
+    def start(self, presentation, launch_process=None):
+        del launch_process
         presentation = presentation or self.preferred_presentation
         if presentation not in {"thin-gui", "steam-console"}:
             raise ValueError("Unsupported uHOME presentation")
         self.active_presentation = presentation
         return {
             "active_presentation": presentation,
+            "lifecycle_state": "launching",
             "node_role": self.node_role,
             "last_action": "start",
         }

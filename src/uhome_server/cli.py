@@ -82,6 +82,14 @@ def launcher_main(argv: list[str] | None = None) -> int:
     start_parser.add_argument(
         "--presentation", default="", help="Presentation to start: thin-gui or steam-console."
     )
+    start_parser.add_argument(
+        "--launch-process",
+        action="store_true",
+        help=(
+            "Spawn the real presentation process (Follows HOMENOOK_LAUNCH_PROCESS=1 "
+            "by default). Without it, only launch intent is recorded."
+        ),
+    )
 
     subparsers.add_parser("stop", help="Stop the active launcher presentation.")
 
@@ -96,14 +104,19 @@ def launcher_main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "start":
         try:
-            _write_output(service.start(args.presentation))
-            return 0
+            payload = service.start(
+                args.presentation, launch_process=True if args.launch_process else None
+            )
         except ValueError as exc:
             _write_output({"success": False, "error": str(exc)})
             return 2
+        _write_output(payload)
+        # A recorded launch failure is a non-zero exit, not a silent success.
+        return 1 if payload.get("lifecycle_state") == "failed" else 0
     if args.command == "stop":
-        _write_output(service.stop())
-        return 0
+        payload = service.stop()
+        _write_output(payload)
+        return 1 if payload.get("issue") else 0
     parser.error(f"Unsupported launcher command: {args.command}")
     return 2
 

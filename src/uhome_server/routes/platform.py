@@ -12,6 +12,7 @@ from uhome_server.workspace import get_template_workspace_service
 
 class UHomePresentationStartRequest(BaseModel):
     presentation: str = ""
+    launch_process: bool | None = None
 
 
 def create_platform_routes(auth_guard=None) -> APIRouter:
@@ -36,13 +37,22 @@ def create_platform_routes(auth_guard=None) -> APIRouter:
     @router.post("/uhome/presentation/start")
     async def uhome_presentation_start(payload: UHomePresentationStartRequest):
         try:
-            state = uhome_presentation.start(payload.presentation)
-            return {"success": True, "state": state}
+            state = uhome_presentation.start(
+                payload.presentation, launch_process=payload.launch_process
+            )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if state.get("lifecycle_state") == "failed":
+            raise HTTPException(
+                status_code=502, detail={"success": False, "state": state}
+            )
+        return {"success": True, "state": state}
 
     @router.post("/uhome/presentation/stop")
     async def uhome_presentation_stop():
-        return {"success": True, "state": uhome_presentation.stop()}
+        state = uhome_presentation.stop()
+        if state.get("issue"):
+            raise HTTPException(status_code=502, detail={"success": False, "state": state})
+        return {"success": True, "state": state}
 
     return router

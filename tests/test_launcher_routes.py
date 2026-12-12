@@ -73,7 +73,9 @@ def test_launcher_start_default_presentation(launcher_api_client):
     assert response.status_code == 200
     data = response.json()
 
-    assert data["status"] == "started"
+    # Intent-only start (no verified process): honest "launching", not "started".
+    assert data["status"] == "launching"
+    assert data["lifecycle_state"] == "launching"
     assert data["active_presentation"] in ("thin-gui", "steam-console")
     assert "updated_at" in data
     assert "node_role" in data
@@ -95,7 +97,7 @@ def test_launcher_start_explicit_presentation(launcher_api_client):
     assert response.status_code == 200
     data = response.json()
 
-    assert data["status"] == "started"
+    assert data["status"] == "launching"
     assert data["active_presentation"] == "thin-gui"
 
 
@@ -182,5 +184,5 @@ def test_launcher_empty_body_uses_default(launcher_api_client):
 
     assert response.status_code == 200
     data = response.json()
-    assert data["status"] == "started"
+    assert data["status"] == "launching"
     assert data["active_presentation"] in ("thin-gui", "steam-console")
