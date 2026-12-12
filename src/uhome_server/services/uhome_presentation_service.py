@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import os
 import signal
+import subprocess
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from uhome_server.config import (
     get_homenook_state_dir,
@@ -13,14 +14,50 @@ from uhome_server.config import (
     utc_now_iso_z,
     write_json_file,
 )
+from uhome_server.services.session_runner import (
+    DesktopSessionRunner,
+    DisplayEnvironmentError,
+    DuplicateSessionError,
+    SessionError,
+    SessionHandle,
+)
 from uhome_server.workspace import get_template_workspace_service
 
 SUPPORTED_PRESENTATIONS = ("thin-gui", "steam-console")
 SUPPORTED_NODE_ROLES = ("server", "tv-node")
 
+#: Environment variable that opts a deployment into spawning real desktop
+#: processes. ``"1"`` enables it; anything else (including unset) records
+#: launch intent only. See :meth:`UHomePresentationService.start`.
+LAUNCH_PROCESS_ENV = "HOMENOOK_LAUNCH_PROCESS"
+
+#: SessionHandle.status values that mean no process is running any more.
+_TERMINAL_SESSION_STATUSES = ("exited", "failed", "stopped")
+
+_PresentationLauncher = Callable[..., SessionHandle]
+
+
+def _launch_process_requested() -> bool:
+    return str(os.environ.get(LAUNCH_PROCESS_ENV, "") or "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
+def _default_session_runner() -> DesktopSessionRunner:
+    return DesktopSessionRunner()
+
 
 class UHomePresentationService:
-    def __init__(self, repo_root: Path, state_dir: Path | None = None):
+    def __init__(
+        self,
+        repo_root: Path,
+        state_dir: Path | None = None,
+        session_runner: Any = None,
+        process_spawner: Callable[..., subprocess.Popen] | None = None,
+    ):
         self.repo_root = repo_root
         if state_dir:
             self._primary_state_dir = state_dir
@@ -29,6 +66,11 @@ class UHomePresentationService:
         else:
             self._primary_state_dir = self.repo_root / ".udos" / "homenook" / "presentation"
         self._legacy_state_dir = self.repo_root / "memory" / "kiosk" / "uhome"
+        # Optional injected runner/launcher (tests, embedding hosts). When
+        # neither is given and LAUNCH_PROCESS_ENV is unset, start() records
+        # intent only — it never spawns a process as a side effect.
+        self._session_runner = session_runner
+        self._process_spawner = process_spawner
 
     @property
     def state_path(self) -> Path:
@@ -82,8 +124,45 @@ class UHomePresentationService:
         try:
             os.kill(pid, 0)
             return True
-        except (ProcessLookupError, PermissionError):
+        except PermissionError:
+            # Exists but owned by someone else: proof of life, not death.
+            return True
+        except (ProcessLookupError, OSError):
             return False
+
+    def _resolve_runner(self) -> Any:
+        """Return an injected runner, or build one when process launch is on."""
+        if self._session_runner is not None:
+            return self._session_runner
+        if self._process_spawner is not None or _launch_process_requested():
+            self._session_runner = _default_session_runner()
+            if self._process_spawner is not None:
+                self._session_runner._process_spawner = self._process_spawner
+            return self._session_runner
+        return None
+
+    def _runner_session(self) -> Any:
+        """The runner's active session handle, or None (intent-only mode)."""
+        runner = self._session_runner
+        if runner is None:
+            return None
+        active = getattr(runner, "active_session", None)
+        return active() if callable(active) else active
+
+    def _launch(self, presentation: str) -> tuple[SessionHandle | None, str | None]:
+        """Spawn ``presentation`` through the runner. Returns (handle, issue)."""
+        runner = self._resolve_runner()
+        if runner is None:
+            return None, None
+        try:
+            handle = runner.launch_session(presentation, require_display=True)
+        except (DisplayEnvironmentError, DuplicateSessionError, SessionError) as exc:
+            return None, str(exc)
+        except FileNotFoundError as exc:
+            return None, str(exc)
+        except OSError as exc:
+            return None, str(exc)
+        return handle, None
 
     def get_status(self) -> dict[str, Any]:
         state = self._read_state()
@@ -94,7 +173,31 @@ class UHomePresentationService:
         pid = state.get("pid")
         lifecycle = state.get("lifecycle_state", "idle")
 
-        if active_presentation:
+        issue = state.get("issue")
+
+        # A live runner session is the most truthful source: it polls the
+        # real child (including zombies) and restores focus on exit.
+        session = self._runner_session()
+        if session is not None and active_presentation is not None:
+            session_pid = getattr(session, "pid", None)
+            session_status = getattr(session, "status", None)
+            if session_status == "running":
+                running = True
+                lifecycle = "running"
+            elif session_status in _TERMINAL_SESSION_STATUSES:
+                running = False
+                lifecycle = "failed" if session_status == "failed" else "exited"
+            else:
+                running = False
+            # Honour a runner session only for the presentation it launched.
+            if getattr(session, "presentation_type", None) != active_presentation:
+                running = False
+            if session_pid is not None:
+                pid = session_pid
+            if lifecycle == "failed" and not issue:
+                exit_code = getattr(session, "exit_code", None)
+                issue = f"Session exited with code {exit_code}." if exit_code is not None else issue
+        elif active_presentation:
             if pid is not None:
                 if self._is_process_alive(pid):
                     running = True
@@ -122,7 +225,12 @@ class UHomePresentationService:
             "node_role_source": node_role_source,
             "state_path": str(self.state_path),
             "updated_at": state.get("updated_at"),
-            "session_id": state.get("session_id"),
+            "session_id": state.get("session_id") or (
+                getattr(session, "session_id", None) if session is not None else None
+            ),
+            "exit_code": state.get("exit_code")
+            or (getattr(session, "exit_code", None) if session is not None else None),
+            "issue": issue,
         }
 
     def _intent_payload(
@@ -146,13 +254,63 @@ class UHomePresentationService:
             "status": "ready" if action == "start" else "stopped",
         }
 
-    def start(self, presentation: str, pid: int | None = None) -> dict[str, Any]:
+    def start(
+        self,
+        presentation: str,
+        pid: int | None = None,
+        launch_process: bool | None = None,
+    ) -> dict[str, Any]:
+        """Start a presentation, honestly.
+
+        With an explicit live ``pid`` (adopted process) or when process
+        launch is enabled (injected runner/spawner, or
+        ``HOMENOOK_LAUNCH_PROCESS=1``), the process is spawned/adopted and
+        the lifecycle reflects the observed process. Otherwise this records
+        *intent only* (``launching``) — callers must not read that as a
+        running Steam/console session. A failed spawn is persisted as
+        ``failed`` with ``issue`` and returned, never raised away or dressed
+        up as success.
+        """
         normalized = (presentation or "").strip().lower()
         if not normalized:
             normalized, _ = self._preferred_presentation()
         if normalized not in SUPPORTED_PRESENTATIONS:
             raise ValueError(f"Unsupported uHOME presentation: {presentation}")
         node_role, _ = self._node_role()
+
+        want_launch = _launch_process_requested() if launch_process is None else launch_process
+        if want_launch and pid is None:
+            handle, issue = self._launch(normalized)
+            if issue is not None:
+                payload = {
+                    "active_presentation": normalized,
+                    "lifecycle_state": "failed",
+                    "pid": None,
+                    "node_role": node_role,
+                    "updated_at": utc_now_iso_z(),
+                    "last_action": "start",
+                    "session_id": None,
+                    "exit_code": None,
+                    "issue": issue,
+                    "thin_gui": self._intent_payload(normalized, node_role, "start"),
+                }
+                self._write_state(payload)
+                return payload
+            pid = handle.pid
+            payload = {
+                "active_presentation": normalized,
+                "lifecycle_state": "running",
+                "pid": pid,
+                "node_role": node_role,
+                "updated_at": utc_now_iso_z(),
+                "last_action": "start",
+                "session_id": handle.session_id,
+                "exit_code": None,
+                "issue": None,
+                "thin_gui": self._intent_payload(normalized, node_role, "start"),
+            }
+            self._write_state(payload)
+            return payload
 
         is_alive = self._is_process_alive(pid) if pid else (pid is None)
         lifecycle = "running" if (pid and is_alive) else ("launching" if not pid else "failed")
@@ -164,6 +322,9 @@ class UHomePresentationService:
             "node_role": node_role,
             "updated_at": utc_now_iso_z(),
             "last_action": "start",
+            "session_id": None,
+            "exit_code": None,
+            "issue": None if lifecycle != "failed" else f"Process {pid} is not alive.",
             "thin_gui": self._intent_payload(normalized, node_role, "start"),
         }
         self._write_state(payload)
@@ -173,9 +334,51 @@ class UHomePresentationService:
         node_role, _ = self._node_role()
         old_state = self._read_state()
         old_pid = old_state.get("pid")
-        if old_pid and self._is_process_alive(old_pid):
+
+        # Prefer the runner: it owns the Popen handle, escalates
+        # SIGTERM->SIGKILL, and reports failure instead of swallowing it.
+        runner = self._session_runner
+        if runner is not None:
+            terminated = runner.terminate_session()
+            if terminated.get("status") == "failed":
+                payload = {
+                    "active_presentation": old_state.get("active_presentation"),
+                    "lifecycle_state": "running",
+                    "pid": old_pid,
+                    "node_role": node_role,
+                    "updated_at": utc_now_iso_z(),
+                    "last_action": "stop",
+                    "focus": old_state.get("active_presentation") or "console",
+                    "session_id": old_state.get("session_id"),
+                    "exit_code": terminated.get("exit_code"),
+                    "issue": terminated.get("issue"),
+                    "thin_gui": self._intent_payload(
+                        old_state.get("active_presentation"), node_role, "stop"
+                    ),
+                }
+                self._write_state(payload)
+                return payload
+        elif old_pid and self._is_process_alive(old_pid):
             try:
                 os.kill(old_pid, signal.SIGTERM)
+            except PermissionError as exc:
+                payload = {
+                    "active_presentation": old_state.get("active_presentation"),
+                    "lifecycle_state": "running",
+                    "pid": old_pid,
+                    "node_role": node_role,
+                    "updated_at": utc_now_iso_z(),
+                    "last_action": "stop",
+                    "focus": old_state.get("active_presentation") or "console",
+                    "session_id": old_state.get("session_id"),
+                    "exit_code": None,
+                    "issue": f"Permission denied sending SIGTERM to pid {old_pid}: {exc}",
+                    "thin_gui": self._intent_payload(
+                        old_state.get("active_presentation"), node_role, "stop"
+                    ),
+                }
+                self._write_state(payload)
+                return payload
             except Exception:
                 pass
         payload = {
@@ -186,6 +389,9 @@ class UHomePresentationService:
             "updated_at": utc_now_iso_z(),
             "last_action": "stop",
             "focus": "uhome-console",
+            "session_id": None,
+            "exit_code": None,
+            "issue": None,
             "thin_gui": self._intent_payload(None, node_role, "stop"),
         }
         self._write_state(payload)
