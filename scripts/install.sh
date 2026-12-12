@@ -17,7 +17,8 @@
 #        --probe examples/installer/probes/standalone-linux.json
 #
 # Options:
-#   --bundle-dir DIR     Bundle directory containing uhome-bundle.json (required)
+#   --bundle-dir DIR     Bundle directory containing homenook-bundle.json
+#                        (required; legacy uhome-bundle.json also accepted)
 #   --probe FILE         Hardware probe JSON (default: the bundled standalone probe)
 #   --install-root DIR   Host root to promote into (default: /opt/homenook)
 #   --work-dir DIR       Stage/target scratch (default: $TMPDIR/homenook-install)

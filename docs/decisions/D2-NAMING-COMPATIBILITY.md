@@ -1,8 +1,10 @@
 # D2 — Naming and compatibility
 
-- **Status:** proposed, 8 December 2026. Round 1 (active wording and package
-  metadata) is landed; questions D2-Q1 to D2-Q5 await the Wizard before any
-  runtime contract moves.
+- **Status:** Round 2 landed, 12 December 2026. The alias, reader and
+  rollback contract below is implemented additively; no runtime contract
+  was broken. D2-Q1 (upstream `home-nest`), D2-Q2 (distribution name) and
+  the module-body move remain deferred with reasons recorded in
+  "Round 2 outcome".
 - **Decision owner:** Wizard/owner
 - **Supersedes:** nothing. Records the rename already completed by `05e0210`
   (the 0.1.0 rename commit) and `3b3ca3b`.
@@ -66,20 +68,39 @@ correct.
 
 | Locator | State |
 | --- | --- |
-| `pyproject.toml` `name = "uhome-server"` | still `uhome` |
+| `pyproject.toml` `name = "uhome-server"` | still `uhome` (distribution rename deferred, D2-Q2) |
 | `pyproject.toml` `[project.scripts]` | canonical `homenook*` plus deprecated `uhome*` aliases in the same table |
-| `src/uhome_server/` | module path; 336 tracked files reference it (98 reference `homenook`) |
-| `src/uhome_server/config.py` | existing migration precedent: `uhome.json` → `legacy-uhome.json` → `wizard.json` via `_config_candidates()` |
-| `UDOS_HOME` | runtime state root, set per systemd unit and in the release smoke test |
-| `uhome-bundle.json` | installer manifest (BUNDLE_MANIFEST_FILENAME) |
+| `src/uhome_server/` | module path; body stays, with `src/homenook_server/` aliasing it under the canonical name |
+| `src/uhome_server/config.py` | `homenook.json` → `uhome.json` → `legacy-uhome.json` → `wizard.json` via `_config_candidates()` |
+| `UDOS_HOME` | retained shared contract; `HOMENOOK_HOME` read ahead of it |
+| `homenook-bundle.json` | installer manifest (canonical); `uhome-bundle.json` read as fallback |
 | `scripts/install.sh` | `HOMENOOK_HOME`, install root `/opt/homenook` |
 | `/opt/homenook`, `homenook-server.service`, `sites-available/homenook` | already renamed |
-| `scripts/run-uhome-server-checks.sh` | still `uhome`; called by `validate.yml` and several docs |
-| `scripts/validate-install.sh` | still calls `uhome --version`, which is why the alias survives |
+| `scripts/run-homenook-server-checks.sh` | canonical; `run-uhome-server-checks.sh` forwards to it |
+| `scripts/validate-install.sh` | probes `homenook` / `homenook-server` first, deprecated names as fallback |
 
 The product rename is done. What remains is this alias and migration contract.
 
-## Round 2 carry-forward
+## Round 2 outcome
+
+| Contract | Round 2 outcome | Rollback |
+| --- | --- | --- |
+| Import module `uhome_server` | `src/homenook_server/__init__.py` aliases the implementation via a meta-path finder; both names resolve to the same module objects when `homenook_server` is imported first (ordering contract documented in the shim) | Delete `src/homenook_server/`; `uhome_server` imports unaffected |
+| Distribution `uhome-server` | **Deferred (D2-Q2 open)** — first PyPI upload binds the name permanently; entry points (`homenook*` canonical, `uhome*` deprecated aliases) and the release gate stay as Round 1 left them | n/a — nothing moved |
+| State file `uhome.json` | `homenook.json` heads `_config_candidates()` ahead of `legacy-uhome.json` and `wizard.json`; first write copies the loaded payload into `homenook.json`, the legacy file is never rewritten | Rename `homenook.json` back to `uhome.json`; the legacy chain still reads it |
+| `UDOS_HOME` | **Retained** as the shared cross-product contract (D2-Q3); `HOMENOOK_HOME` is read ahead of it in the environment and as a settings key | Unset `HOMENOOK_HOME`; `UDOS_HOME` still resolves exactly as before |
+| `uhome-bundle.json` | `homenook-bundle.json` is canonical on write; `find_bundle_manifest_path` reads the legacy name as fallback and the canonical name wins when both exist (D2-Q4 answered: reader, not freeze). Example bundles regenerated under the new name | Rename the manifest back; the reader accepts either name |
+| `scripts/run-uhome-server-checks.sh` | Canonical `scripts/run-homenook-server-checks.sh` added; the old path is a forwarding wrapper. CI, installer, first-run launcher, docs and tests call the canonical name | The wrapper keeps the old path working unchanged |
+| CLI aliases `uhome*` | **Kept** — release gate still asserts the alias; `scripts/validate-install.sh` now prefers `homenook` / `homenook-server` and falls back to the deprecated names | Re-adding entry points was never needed; they still ship |
+| Duplicate workspace `uHome.code-workspace` | Removed; `HomeNook.code-workspace` is canonical and nothing referenced the other file | n/a |
+
+Round 2 also landed the validation the revival plan requires
+(`tests/test_upgrade_path.py`): a synthetic pre-rename fixture (D2-Q5 —
+no prior installation is available to test against) boots, serves the
+thin media surface with the gateway disabled, and migrates `uhome.json`
+into `homenook.json` on first write; a clean install boots the same way.
+
+## Round 2 carry-forward (original plan)
 
 Each row needs its alias, reader and rollback before it moves. None of it lands
 in this round.
@@ -101,10 +122,8 @@ an upgrade from an existing installation.
 
 | Deferred | Why |
 | --- | --- |
-| `src/uhome_server/` → `homenook_server/` | 336 referencing files; rewrites every import; needs its own card |
-| Distribution rename `uhome-server` → `homenook-server` | The first PyPI upload binds the name permanently (`docs/RELEASE-POLICY.md`) |
-| `UDOS_HOME`, `uhome.json`, `uhome-bundle.json` | Cross-product and installer contracts; need aliases and readers |
-| `scripts/run-uhome-server-checks.sh` | Called by `validate.yml`, `docs/RELEASE-POLICY.md` and five other docs, plus `scripts/` launchers and `tests/test_launchers.py` |
+| Module body `src/uhome_server/` stays put | The alias lands the canonical import name without rewriting 336 files; moving the body needs its own card |
+| Distribution rename `uhome-server` → `homenook-server` | The first PyPI upload binds the name permanently (`docs/RELEASE-POLICY.md`); D2-Q2 open |
 | `home-nest` in uCore | Upstream-owned, see D2-Q1 |
 | `server/` stale mirror, `tests_archived_stale/`, root React `src/` | Flagged stale in `pyproject.toml`; out of scope |
 | Historical docs (`docs/archive/`, `HISTORICAL-README-*`, `docs/STATUS.md`) | Kept searchable under the names used at the time |
@@ -113,27 +132,34 @@ an upgrade from an existing installation.
 
 1. **D2-Q1 — `home-nest` upstream.** Accept it permanently as uCore's path, or
    request a `homenook` rename upstream with a re-export shim? Blocks Round 2 CSS
-   naming only.
+   naming only. **Still open** — untouched, per the boundary above.
 2. **D2-Q2 — package identity.** Rename the distribution and module in 0.2.0, or
    hold `uhome-server` until 1.0.0? What deprecation window and alias-drop
-   version?
+   version? **Still open** — the module alias landed; the distribution did
+   not move.
 3. **D2-Q3 — `UDOS_HOME`.** Rename it, or freeze it as a shared cross-product
    contract? `docs/IMPLEMENTATION-CONTRACTS.md` proposes `$UDOS_HOME/homenook`,
-   which is a subdirectory, not a rename.
+   which is a subdirectory, not a rename. **Answered in Round 2: retained**
+   as the shared contract, with `HOMENOOK_HOME` read ahead of it.
 4. **D2-Q4 — `uhome-bundle.json`.** Add `homenook-bundle.json` with a
-   compatibility reader, or freeze the installer contract?
+   compatibility reader, or freeze the installer contract? **Answered in
+   Round 2: compatibility reader shipped**, canonical name on write.
 5. **D2-Q5 — Round 2 entry.** Is a prior `uhome` installation available to test
    the upgrade path, or must Round 2 build a synthetic legacy fixture?
+   **Answered in Round 2: synthetic fixture built** (`tests/test_upgrade_path.py`);
+   no prior installation was available.
 
 ## Consequences
 
 - The visible name is HomeNook and the checks that prove it are cheap to re-run.
-- `uhome` stays in `pyproject.toml`, `docs/RELEASE-POLICY.md` and the installer
-  scripts until D2-Q2 to D2-Q4 are answered, so the repository is internally
-  consistent rather than half-renamed.
-- No compatibility alias, migration reader or rollback path is claimed here that
-  does not already exist (`uhome.json` → `legacy-uhome.json` → `wizard.json` is
-  the only one that does).
+- `uhome` stays in `pyproject.toml` (the distribution name) until D2-Q2 is
+  answered; everywhere else it survives only as a documented fallback —
+  a reader, a wrapper or a probe order — never as the canonical name.
+- Every Round 2 alias ships with its rollback in the "Round 2 outcome"
+  table, and each rollback was exercised by a test in the same commit:
+  unset `HOMENOOK_HOME` and `UDOS_HOME` resolves as before; rename
+  `homenook.json` or `homenook-bundle.json` back and the legacy chain
+  reads them; delete the shim and `uhome_server` imports are unaffected.
 
 ## Alternatives rejected
 

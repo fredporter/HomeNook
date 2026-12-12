@@ -13,6 +13,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Round 2 naming compatibility (D2): `homenook.json` heads the settings
+  candidate chain ahead of `uhome.json` / `legacy-uhome.json` /
+  `wizard.json`, with copy-on-write migration on first write; `HOMENOOK_HOME`
+  (environment and settings key) is read ahead of the retained `UDOS_HOME`
+  shared contract; `homenook-bundle.json` is the canonical bundle manifest
+  with `uhome-bundle.json` read as a fallback (`find_bundle_manifest_path`);
+  `scripts/run-homenook-server-checks.sh` is canonical with the old path as
+  a forwarding wrapper; `import homenook_server` aliases `uhome_server`.
+  The distribution name and CLI aliases are unchanged (D2-Q2 deferred).
+  `tests/test_upgrade_path.py` proves a legacy-fixture upgrade, a clean
+  install, and media startup with the gateway disabled.
+
 - Home Assistant gateway pilot contract (round 5): `matter/src/home-assistant-bridge-definition.json`
   is now `0.2.0` and declares an `http-rest` transport, exactly one `light`
   device, two entity-scoped actions (`ha.device.turn_on`, `ha.device.turn_off`)
