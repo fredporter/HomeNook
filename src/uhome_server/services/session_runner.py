@@ -6,6 +6,7 @@ import json
 import os
 import signal
 import subprocess
+import time
 import uuid
 from pathlib import Path
 from typing import Any, Callable
@@ -101,7 +102,11 @@ class DesktopSessionRunner:
         proc = session.process
         if proc is not None:
             exit_code = proc.poll()
-            if exit_code is not None:
+            # Only a genuine int exit code counts: ``poll()`` returning None
+            # means "still running". Some minimal/stub handles return other
+            # values (e.g. a MagicMock attribute), which must never be read
+            # as an exit — and a bool is an int subclass, so exclude it too.
+            if isinstance(exit_code, int) and not isinstance(exit_code, bool):
                 session.exit_code = exit_code
                 session.status = "exited" if exit_code == 0 else "failed"
                 session.terminated_at = utc_now_iso_z()
@@ -125,7 +130,11 @@ class DesktopSessionRunner:
         try:
             os.kill(pid, 0)
             return True
-        except (ProcessLookupError, PermissionError):
+        except PermissionError:
+            # The process exists but is owned by another user: signalling it
+            # with 0 fails on permissions. That is proof of life, not death.
+            return True
+        except (ProcessLookupError, OSError):
             return False
 
     def check_display_environment(self, require_display: bool = True) -> dict[str, Any]:
@@ -240,17 +249,60 @@ class DesktopSessionRunner:
         pid = session.pid
         exit_code = None
 
-        if self._is_alive(pid):
+        issue: str | None = None
+        if self._is_alive(pid) or session.process is not None:
+            # A live-handle session must still be waited on below even when
+            # the liveness checker already read it as dead (zombie/stub).
             try:
                 os.kill(pid, signal.SIGTERM)
-                if session.process:
+            except ProcessLookupError:
+                pass  # Died between the liveness check and the signal.
+            except PermissionError as exc:
+                # We can see the process but may not signal it (e.g. a
+                # Steam/runner owned by another user). Report that instead
+                # of claiming a termination that never happened.
+                issue = f"Permission denied sending SIGTERM to pid {pid}: {exc}"
+            except OSError as exc:
+                issue = f"Failed to send SIGTERM to pid {pid}: {exc}"
+
+            if issue is None and session.process is not None:
+                try:
+                    exit_code = session.process.wait(timeout=timeout_seconds)
+                except subprocess.TimeoutExpired:
                     try:
-                        exit_code = session.process.wait(timeout=timeout_seconds)
-                    except subprocess.TimeoutExpired:
                         os.kill(pid, signal.SIGKILL)
-                        exit_code = session.process.wait(timeout=1.0)
-            except (ProcessLookupError, PermissionError):
-                pass
+                    except ProcessLookupError:
+                        pass
+                    except (PermissionError, OSError) as exc:
+                        issue = f"Failed to send SIGKILL to pid {pid}: {exc}"
+                    else:
+                        try:
+                            exit_code = session.process.wait(timeout=1.0)
+                        except subprocess.TimeoutExpired:
+                            issue = f"pid {pid} did not exit after SIGKILL"
+                except (ProcessLookupError, PermissionError, OSError) as exc:
+                    issue = f"Failed to terminate pid {pid}: {exc}"
+            elif issue is None:
+                # Adopted session (no Popen handle): we cannot wait() on it.
+                # Poll liveness so we only claim "terminated" once the PID is
+                # actually gone, reporting a timeout if it lingers.
+                deadline = time.monotonic() + timeout_seconds
+                while time.monotonic() < deadline and self._is_alive(pid):
+                    time.sleep(0.05)
+                if self._is_alive(pid):
+                    issue = f"pid {pid} still alive after SIGTERM (no process handle to wait on)"
+
+        if issue is not None:
+            session.status = "running"
+            session.exit_code = exit_code
+            self._log_event("session_termination_failed", session.to_dict())
+            return {
+                "status": "failed",
+                "session_id": session.session_id,
+                "exit_code": exit_code,
+                "focus": self._focus_target,
+                "issue": issue,
+            }
 
         session.status = "stopped"
         session.exit_code = exit_code
