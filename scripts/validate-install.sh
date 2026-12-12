@@ -1,8 +1,11 @@
 #!/bin/bash
 
-# uHOME Server Post-Install Validation Script
-# 
-# Checks that uHOME Server installed correctly and is operational
+# HomeNook Server Post-Install Validation Script
+#
+# Checks that the HomeNook server installed correctly and is operational.
+# The canonical command and service are `homenook` / `homenook-server`;
+# the deprecated `uhome` / `uhome-server` names are accepted as fallbacks
+# until every installer script has moved (Round 2, D2).
 # Run this after following DEPLOYMENT-GUIDE.md
 #
 # Usage:
@@ -51,7 +54,7 @@ info() {
 
 # Banner
 echo "================================"
-echo "uHOME Server Post-Install Validator"
+echo "HomeNook Server Post-Install Validator"
 echo "================================"
 echo ""
 
@@ -98,24 +101,32 @@ fi
 echo ""
 
 # ============================================================
-# Phase 2: uHOME Installation
+# Phase 2: HomeNook Installation
 # ============================================================
-echo "Phase 2: Checking uHOME Server installation..."
+echo "Phase 2: Checking HomeNook Server installation..."
 echo ""
 
-# Check if uhome command exists
-if command -v uhome &> /dev/null; then
-  pass "uhome command available in PATH"
-  
+# Check if the homenook command exists (canonical), falling back to the
+# deprecated uhome alias while it still ships.
+CLI_CMD=""
+if command -v homenook &> /dev/null; then
+  CLI_CMD="homenook"
+elif command -v uhome &> /dev/null; then
+  CLI_CMD="uhome"
+fi
+
+if [ -n "$CLI_CMD" ]; then
+  pass "$CLI_CMD command available in PATH"
+
   # Get version
-  if uhome --version > /dev/null 2>&1; then
-    VERSION=$(uhome --version 2>&1)
-    pass "uhome version: $VERSION"
+  if "$CLI_CMD" --version > /dev/null 2>&1; then
+    VERSION=$("$CLI_CMD" --version 2>&1)
+    pass "$CLI_CMD version: $VERSION"
   else
-    warn "Could not determine uhome version"
+    warn "Could not determine $CLI_CMD version"
   fi
 else
-  fail "uhome command NOT found in PATH"
+  fail "homenook command NOT found in PATH (deprecated uhome alias also absent)"
   fail "Installation may not be complete"
 fi
 
@@ -124,10 +135,12 @@ if [ -n "${UDOS_SHARED_PYTHON_BIN:-}" ] && [ -x "${UDOS_SHARED_PYTHON_BIN}" ]; t
   pass "Shared Python available at ${UDOS_SHARED_PYTHON_BIN}"
 elif [ -x "$HOME/.udos/envs/family-py311/bin/python" ]; then
   pass "Shared Python available at $HOME/.udos/envs/family-py311/bin/python"
+elif [ -d "$HOME/.udos/venv/homenook-server" ] && [ -f "$HOME/.udos/venv/homenook-server/bin/activate" ]; then
+  pass "Python virtualenv exists at $HOME/.udos/venv/homenook-server"
 elif [ -d "$HOME/.udos/venv/uhome-server" ] && [ -f "$HOME/.udos/venv/uhome-server/bin/activate" ]; then
   pass "Python virtualenv exists at $HOME/.udos/venv/uhome-server"
 else
-  warn "No explicit Python environment detected (~/.udos/venv/uhome-server absent and shared lane not found)"
+  warn "No explicit Python environment detected (~/.udos/venv/homenook-server absent and shared lane not found)"
 fi
 
 echo ""
@@ -138,30 +151,39 @@ echo ""
 echo "Phase 3: Checking service status..."
 echo ""
 
-# Check if service is registered
-if systemctl cat uhome-server > /dev/null 2>&1; then
-  pass "systemd service uhome-server registered"
-  
+# Check if service is registered (canonical homenook-server first, then the
+# deprecated uhome-server name from pre-Round-2 installs)
+SERVICE_NAME=""
+for candidate in homenook-server uhome-server; do
+  if systemctl cat "$candidate" > /dev/null 2>&1; then
+    SERVICE_NAME="$candidate"
+    break
+  fi
+done
+
+if [ -n "$SERVICE_NAME" ]; then
+  pass "systemd service $SERVICE_NAME registered"
+
   # Get service status
-  SERVICE_STATUS=$(systemctl is-active uhome-server 2>/dev/null || echo "unknown")
+  SERVICE_STATUS=$(systemctl is-active "$SERVICE_NAME" 2>/dev/null || echo "unknown")
   if [ "$SERVICE_STATUS" = "active" ]; then
     pass "Service status: active (running)"
   elif [ "$SERVICE_STATUS" = "inactive" ]; then
-    warn "Service status: inactive (not running) - start with: sudo systemctl start uhome-server"
+    warn "Service status: inactive (not running) - start with: sudo systemctl start $SERVICE_NAME"
   else
     warn "Service status: $SERVICE_STATUS"
   fi
-  
+
   # Get service enabled status
-  ENABLED=$(systemctl is-enabled uhome-server 2>/dev/null || echo "unknown")
+  ENABLED=$(systemctl is-enabled "$SERVICE_NAME" 2>/dev/null || echo "unknown")
   if [ "$ENABLED" = "enabled" ]; then
     pass "Service enabled for auto-start"
   elif [ "$ENABLED" = "disabled" ]; then
-    info "Service NOT enabled for auto-start - enable with: sudo systemctl enable uhome-server"
+    info "Service NOT enabled for auto-start - enable with: sudo systemctl enable $SERVICE_NAME"
   fi
 else
-  fail "systemd service uhome-server NOT registered"
-  fail "Install service with: sudo tee /etc/systemd/system/uhome-server.service"
+  fail "systemd service homenook-server NOT registered (deprecated uhome-server also absent)"
+  fail "Install service with: sudo tee /etc/systemd/system/homenook-server.service"
 fi
 
 echo ""
@@ -264,17 +286,17 @@ echo "Phase 7: Checking logs for errors..."
 echo ""
 
 if command -v journalctl &> /dev/null; then
-  ERROR_COUNT=$(journalctl -u uhome-server 2>/dev/null | grep -i "error\|exception\|critical" | wc -l || echo "0")
+  ERROR_COUNT=$(journalctl -u ${SERVICE_NAME:-homenook-server} 2>/dev/null | grep -i "error\|exception\|critical" | wc -l || echo "0")
   
   if [ "$ERROR_COUNT" -eq 0 ]; then
     pass "No errors in journalctl logs"
   else
     warn "Found $ERROR_COUNT error/exception entries in logs"
-    info "  View logs with: journalctl -u uhome-server -n 20"
+    info "  View logs with: journalctl -u ${SERVICE_NAME:-homenook-server} -n 20"
   fi
   
   # Check startup message
-  if journalctl -u uhome-server 2>/dev/null | grep -q "Starting.*uHOME\|Service startup complete"; then
+  if journalctl -u ${SERVICE_NAME:-homenook-server} 2>/dev/null | grep -q "Starting.*(HomeNook|uHOME)\|Service startup complete"; then
     pass "Service startup message found in logs"
   else
     warn "Service startup message not found in logs (service may not have started yet)"
@@ -297,10 +319,10 @@ if command -v free &> /dev/null; then
   pass "Available system memory: $TOTAL_MEM"
   
   # Check for uhome process
-  if pgrep -f "uhome" > /dev/null 2>&1; then
-    PROC_MEM=$(ps aux | grep -i "[u]home.*7890" | awk '{print $6}' | head -1)
+  if pgrep -f "uhome" > /dev/null 2>&1 || pgrep -f "homenook" > /dev/null 2>&1; then
+    PROC_MEM=$(ps aux | grep -iE "[u]home|[h]omenook" | grep "7890" | awk '{print $6}' | head -1)
     if [ -n "$PROC_MEM" ]; then
-      info "  uHOME process memory usage: ~${PROC_MEM}KB"
+      info "  HomeNook process memory usage: ~${PROC_MEM}KB"
     fi
   fi
 fi
@@ -365,8 +387,8 @@ else
   echo -e "${RED}✗ Some checks failed - review errors above${NC}"
   echo ""
   echo "Troubleshooting:"
-  echo "  - Check service status: systemctl status uhome-server"
-  echo "  - View logs: sudo journalctl -u uhome-server -n 50"
+  echo "  - Check service status: systemctl status ${SERVICE_NAME:-homenook-server}"
+  echo "  - View logs: sudo journalctl -u ${SERVICE_NAME:-homenook-server} -n 50"
   echo "  - Test port:  netstat -tulpn | grep 7890"
   echo "  - Test API: curl http://localhost:7890/api/health"
   echo ""

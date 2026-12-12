@@ -20,7 +20,7 @@ This runbook captures the launchable end-to-end console runtime path for v2.1 Ro
 From repo root:
 
 ```bash
-bash scripts/run-uhome-server-checks.sh
+bash scripts/run-homenook-server-checks.sh
 source ~/.udos/venv/uhome-server/bin/activate
 ```
 

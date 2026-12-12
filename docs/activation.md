@@ -26,7 +26,7 @@ the always-on local-service runtime without broadening its ownership beyond:
 - `src/uhome_server/app.py` as the current FastAPI runtime entrypoint
 - `src/uhome_server/cli.py` as the local operator command lane
 - `tests/` as the server validation lane
-- `scripts/run-uhome-server-checks.sh` as the repo validation entrypoint
+- `scripts/run-homenook-server-checks.sh` as the repo validation entrypoint
 - `examples/basic-uhome-server-session.md` as the smallest operator walkthrough
 
 ## Current Validation Contract
@@ -34,7 +34,7 @@ the always-on local-service runtime without broadening its ownership beyond:
 Run:
 
 ```bash
-scripts/run-uhome-server-checks.sh
+scripts/run-homenook-server-checks.sh
 ```
 
 This command:
@@ -56,7 +56,7 @@ script.
 | --- | --- | --- |
 | `ci.yml` | push `main`, `develop`; pull request | inline `ruff`, `mypy`, `pytest` |
 | `python-ci.yml` | push `main`; pull request `main` | inline `pytest` matrix, lint, build |
-| `validate.yml` | push `develop`; pull request `develop`, `main`; dispatch | `scripts/run-uhome-server-checks.sh` |
+| `validate.yml` | push `develop`; pull request `develop`, `main`; dispatch | `scripts/run-homenook-server-checks.sh` |
 | `family-policy-check.yml` | push/pull request `develop`, `main`; dispatch | `scripts/check-family-policy.py` |
 | `release.yml` | tag `v*.*.*`; dispatch | inline `python -m build`, PyPI publish, GitHub release |
 

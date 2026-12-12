@@ -139,7 +139,7 @@ echo "     → Media:      http://localhost:7890/api/runtime/thin/media"
 echo "     → Launch a presentation: POST http://localhost:7890/api/launcher/start"
 echo ""
 echo "  6. Verify the install:"
-echo "     → bash scripts/run-uhome-server-checks.sh"
+echo "     → bash scripts/run-homenook-server-checks.sh"
 echo ""
 
 log "Enjoy your HomeNook!"

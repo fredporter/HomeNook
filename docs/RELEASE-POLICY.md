@@ -371,7 +371,7 @@ If a release introduces critical issues:
 
 1. Move the `## [Unreleased]` notes in `CHANGELOG.md` to `## [<version>] - <date>`.
 2. Set the same version in `pyproject.toml` and `VERSION`.
-3. Run `scripts/run-uhome-server-checks.sh` and `python -m build`.
+3. Run `scripts/run-homenook-server-checks.sh` and `python -m build`.
 4. Commit, then tag `v<version>` and push the tag; the workflow refuses to publish when the tag and the package version disagree.
 
 ## Distribution Channels

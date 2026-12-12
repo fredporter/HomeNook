@@ -38,9 +38,9 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run uHOME server checks
+      - name: Run HomeNook server checks
         # The runner context is only available inside a step, so the virtual
         # environment lives in the workspace temp directory.
         env:
           UDOS_VENV_DIR: ${{ runner.temp }}/uhome-server-venv
-        run: bash scripts/run-uhome-server-checks.sh
+        run: bash scripts/run-homenook-server-checks.sh

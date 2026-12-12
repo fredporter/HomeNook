@@ -78,7 +78,7 @@ fi
 PYTHON_BIN="${REPO_ROOT}/.venv/bin/python"
 if [[ ! -x "${PYTHON_BIN}" ]]; then
   err "No product-owned Python environment at ${REPO_ROOT}/.venv."
-  err "Create it first: UDOS_USE_SHARED_RESOURCES=0 bash scripts/run-uhome-server-checks.sh"
+  err "Create it first: UDOS_USE_SHARED_RESOURCES=0 bash scripts/run-homenook-server-checks.sh"
   exit 1
 fi
 homenook_cli() { "${PYTHON_BIN}" -m uhome_server.cli installer "$@"; }

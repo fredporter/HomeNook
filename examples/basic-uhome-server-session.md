@@ -6,7 +6,7 @@ standalone local-service runtime.
 ## Validate The Repo
 
 ```bash
-scripts/run-uhome-server-checks.sh
+scripts/run-homenook-server-checks.sh
 ```
 
 ## Start The App

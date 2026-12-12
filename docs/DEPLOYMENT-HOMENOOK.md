@@ -60,7 +60,7 @@ git clone https://github.com/fredporter/HomeNook.git
 cd HomeNook
 
 # Prepare the product-owned environment and console assets
-UDOS_USE_SHARED_RESOURCES=0 bash scripts/run-uhome-server-checks.sh
+UDOS_USE_SHARED_RESOURCES=0 bash scripts/run-homenook-server-checks.sh
 (cd apps/console && npm run build)
 
 # Dry-run against a verified bundle, then install (requires sudo)

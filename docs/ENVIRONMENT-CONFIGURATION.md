@@ -41,19 +41,28 @@ environment:
   paths for the uHOME LAN policy contract and schema
 
 Those values are resolved in [`src/uhome_server/config.py`](../src/uhome_server/config.py)
-and override values stored in `memory/config/uhome.json`.
+and override values stored in `memory/config/homenook.json`. The canonical
+settings file is `homenook.json` (Round 2); `uhome.json`, `legacy-uhome.json`
+and `wizard.json` stay readable fallbacks in that order, and the first write
+through the config store copies the loaded payload into `homenook.json`
+without touching the legacy file.
+
+- `HOMENOOK_HOME`: ecosystem state root, read ahead of `UDOS_HOME` both in the
+  process environment and as a settings key. `UDOS_HOME` is retained as the
+  shared cross-product contract (the installer and other uDOS products pin
+  it); unsetting `HOMENOOK_HOME` restores the pre-Round-2 resolution exactly
 
 ## Checked-In Example
 
 The canonical example file is [`config/environment.example.env`](../config/environment.example.env).
 
-Copy it into an operator-managed location such as `/etc/uhome/uhome-server.env`
+Copy it into an operator-managed location such as `/etc/homenook/homenook-server.env`
 and edit the values for the target host:
 
 ```bash
-sudo install -d -m 0755 /etc/uhome
-sudo cp config/environment.example.env /etc/uhome/uhome-server.env
-sudoedit /etc/uhome/uhome-server.env
+sudo install -d -m 0755 /etc/homenook
+sudo cp config/environment.example.env /etc/homenook/homenook-server.env
+sudoedit /etc/homenook/homenook-server.env
 ```
 
 Example:
@@ -85,16 +94,16 @@ Reference the environment file from the service unit:
 
 ```ini
 [Service]
-EnvironmentFile=/etc/uhome/uhome-server.env
-WorkingDirectory=/opt/uhome-server
-ExecStart=/home/uhome/.udos/venv/uhome-server/bin/python -m uvicorn uhome_server.app:app --host 0.0.0.0 --port 7890
+EnvironmentFile=/etc/homenook/homenook-server.env
+WorkingDirectory=/opt/homenook
+ExecStart=/home/homenook/.udos/venv/homenook-server/bin/python -m uvicorn uhome_server.app:app --host 0.0.0.0 --port 7890
 ```
 
 After editing the service or environment file:
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl restart uhome-server
+sudo systemctl restart homenook-server
 ```
 
 ## Validation

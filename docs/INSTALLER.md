@@ -32,7 +32,7 @@ executor is not duplicated.
 
 ```bash
 # 1. Product-owned Python environment (gitignored, required by the installer)
-UDOS_USE_SHARED_RESOURCES=0 bash scripts/run-uhome-server-checks.sh
+UDOS_USE_SHARED_RESOURCES=0 bash scripts/run-homenook-server-checks.sh
 
 # 2. Build the console (needs the sibling uCore token package at build time)
 (cd apps/console && npm run build)

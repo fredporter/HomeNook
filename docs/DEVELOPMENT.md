@@ -112,13 +112,13 @@ USX tokens are **not** vendored here. The console imports the canonical package 
 
 ```bash
 # Python — product-owned, gitignored environment at ./.venv
-UDOS_USE_SHARED_RESOURCES=0 bash scripts/run-uhome-server-checks.sh
+UDOS_USE_SHARED_RESOURCES=0 bash scripts/run-homenook-server-checks.sh
 
 # Console — typecheck (vue-tsc) then production build (vite)
 cd apps/console && npm run build
 ```
 
-- `scripts/run-uhome-server-checks.sh` defaults `UDOS_VENV_DIR` to `<repo>/.venv`,
+- `scripts/run-homenook-server-checks.sh` defaults `UDOS_VENV_DIR` to `<repo>/.venv`,
   matching the workspace rule that a Python virtualenv is product-owned and
   gitignored. It creates the environment, installs `-e ".[dev]"` and then runs the
   whole suite; override `UDOS_VENV_DIR` only when a caller needs a different
