@@ -6,11 +6,9 @@ import subprocess
 import sys
 import urllib.error
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 import pytest
 
-from uhome_server.config import get_homenook_state_dir
 from uhome_server.services import playback_service
 from uhome_server.services.playback_service import PlaybackService
 from uhome_server.services.session_runner import DesktopSessionRunner

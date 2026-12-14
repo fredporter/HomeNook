@@ -280,9 +280,9 @@ class UHomePresentationService:
 
         want_launch = _launch_process_requested() if launch_process is None else launch_process
         if want_launch and pid is None:
-            handle, issue = self._launch(normalized)
-            if issue is not None:
-                payload = {
+            handle_obj, issue = self._launch(normalized)
+            if issue is not None or handle_obj is None:
+                payload: dict[str, Any] = {
                     "active_presentation": normalized,
                     "lifecycle_state": "failed",
                     "pid": None,
@@ -296,7 +296,7 @@ class UHomePresentationService:
                 }
                 self._write_state(payload)
                 return payload
-            pid = handle.pid
+            pid = handle_obj.pid
             payload = {
                 "active_presentation": normalized,
                 "lifecycle_state": "running",
@@ -304,7 +304,7 @@ class UHomePresentationService:
                 "node_role": node_role,
                 "updated_at": utc_now_iso_z(),
                 "last_action": "start",
-                "session_id": handle.session_id,
+                "session_id": handle_obj.session_id,
                 "exit_code": None,
                 "issue": None,
                 "thin_gui": self._intent_payload(normalized, node_role, "start"),

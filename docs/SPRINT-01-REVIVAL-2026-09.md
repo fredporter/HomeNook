@@ -37,3 +37,42 @@ unmet gates. Start DVR, advanced streaming and appliance recipes afterward.
 Pre-work is consolidated in [Gemini handover](GEMINI-HANDOVER.md).
 Planning is complete; runtime implementation and real-provider qualification
 remain open. Follow the handover for current entry points and acceptance gates.
+
+## HN-03 honest lifecycle — implementation record
+
+Implemented in the code (mock/stub-level evidence, see below):
+
+- Presentation launch goes through `DesktopSessionRunner` when process
+  launch is enabled (`HOMENOOK_LAUNCH_PROCESS=1`, a `--launch-process` CLI
+  flag, an injected runner/spawner in tests, or `launch_process` on the
+  REST/HA command surface). The runner requires a display, spawns without a
+  shell (`steam -tenfoot` for `steam-console`), and its handle is polled:
+  clean exit, crash exit, and zombie children are observed, focus returns to
+  the console, and a failed spawn (missing binary, no display) is persisted
+  as `lifecycle_state: failed` with an `issue` — never reported as started.
+  Without process launch enabled, `start()` records intent only
+  (`launching`), and the launcher routes return `"launching"`, not
+  `"started"`. Focus in `get_status()` is `"console"` whenever nothing is
+  verified running.
+- Permission-denied liveness/signalling is treated as *alive but not
+  controllable*: `os.kill(pid, 0)` raising `PermissionError` means the
+  process exists. A failed SIGTERM/SIGKILL now reports `failed` with an
+  issue instead of silently claiming termination.
+- Playback: `handoff()` only ever queues (`status: queued`,
+  `acknowledged: False`). `reconcile()` is the only path to `playing`, and
+  only from an observed Jellyfin `/Sessions` entry for that item. Provider
+  failures are classified — `issue_kind: auth_failed` (Jellyfin rejected the
+  API key, HTTP 401/403), `unreachable`, `not_configured`, `bad_payload` —
+  so wrong credentials and an unreachable provider both report failure
+  without conflating them, and credentials are never echoed in issues.
+- The thin media/play page no longer claims `status: playing` (45%
+  progress) for a hardcoded placeholder item; it reports `queued`.
+
+Not yet proven (hardware/provider qualification per the sprint's required
+test assets): a real film playing *with audio* on a qualified Linux
+x86-64 host, a real user-owned Steam game launching and exiting back to the
+console with focus restored in a live desktop session, and the same journey
+against a real Jellyfin instance. The tests stub the spawner with real
+short-lived child processes and stub Jellyfin's HTTP layer; they prove the
+lifecycle state machine and its failure reporting, not appliance playback.
+Do not claim HN-03 acceptance from these tests alone.
