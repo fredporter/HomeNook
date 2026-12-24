@@ -42,7 +42,8 @@ PYTHONPATH=src ~/Code/MarkSmith/backend/.venv/bin/python -m uhome_server.cli --h
 
 Known gap (2026-12-24): `scripts/install.sh --dry-run` currently
 refuses to run without a product-owned `~/Code/HomeNook/.venv`, and
-the canonical venv lacks `fastapi`/`uvicorn`/`markdown`. Migrating
+the canonical venv now carries `fastapi`/`uvicorn`/`markdown`
+(added 2026-12-24, verified Dell/iMac/MacBook). Migrating
 the installer/check scripts to the canonical venv is outstanding —
 do not create a per-repo venv to work around it. The bundle target
 `/opt/homenook/venv` in [docs/INSTALLER.md](docs/INSTALLER.md) is the

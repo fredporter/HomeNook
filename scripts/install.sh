@@ -24,9 +24,11 @@
 #   --work-dir DIR       Stage/target scratch (default: $TMPDIR/homenook-install)
 #   --allow-synthetic    Rehearse with a repository fixture bundle (refused by default)
 #   --dry-run            Verify + plan only; writes nothing outside the work dir
-#   --skip-host-wiring   Skip venv, systemd, nginx, udev and desktop files
+#   --skip-host-wiring   Skip systemd, nginx, udev and desktop files
 #
-# Environment: HOMENOOK_USER, HOMENOOK_HOME, HOMENOOK_MEDIA_ROOT, HOMENOOK_PORT
+# Environment: HOMENOOK_USER, HOMENOOK_HOME, HOMENOOK_MEDIA_ROOT, HOMENOOK_PORT,
+#              HOMENOOK_PYTHON_BIN (default: the canonical family venv,
+#              ~/Code/MarkSmith/backend/.venv/bin/python — one venv per device)
 # ============================================================================
 
 set -euo pipefail
@@ -63,7 +65,7 @@ while [[ $# -gt 0 ]]; do
     --allow-synthetic) ALLOW_SYNTHETIC=1; shift ;;
     --dry-run)         DRY_RUN=1; shift ;;
     --skip-host-wiring) SKIP_WIRING=1; shift ;;
-    -h|--help)         sed -n '2,30p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)         sed -n '2,32p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) err "Unknown argument: $1"; exit 2 ;;
   esac
 done
@@ -76,13 +78,25 @@ if [[ -z "${PROBE}" ]]; then
   PROBE="${REPO_ROOT}/examples/installer/probes/standalone-linux.json"
 fi
 
-PYTHON_BIN="${REPO_ROOT}/.venv/bin/python"
+# One canonical venv per device (~/Code/MarkSmith/backend/.venv); family code
+# runs from it via PYTHONPATH. This installer never creates a per-repo or
+# per-product venv. HOMENOOK_PYTHON_BIN overrides the interpreter explicitly
+# (e.g. a standalone appliance runtime provisioned by Sonic).
+CANONICAL_PYTHON="${REPO_ROOT}/../MarkSmith/backend/.venv/bin/python"
+PYTHON_BIN="${HOMENOOK_PYTHON_BIN:-${CANONICAL_PYTHON}}"
 if [[ ! -x "${PYTHON_BIN}" ]]; then
-  err "No product-owned Python environment at ${REPO_ROOT}/.venv."
-  err "Create it first: UDOS_USE_SHARED_RESOURCES=0 bash scripts/run-homenook-server-checks.sh"
+  err "Canonical family venv not found: ${PYTHON_BIN}"
+  err "HomeNook runs from the one canonical venv per device"
+  err "(~/Code/MarkSmith/backend/.venv) via PYTHONPATH; it does not create"
+  err "a per-repo venv. Install/repair the family hosts with Sonic"
+  err "(sonic host plan|apply|check, Setup Story), then re-run."
+  err "Standalone appliance: set HOMENOOK_PYTHON_BIN to its provisioned python."
   exit 1
 fi
-homenook_cli() { "${PYTHON_BIN}" -m uhome_server.cli installer "$@"; }
+homenook_cli() {
+  PYTHONPATH="${REPO_ROOT}/src${PYTHONPATH:+:${PYTHONPATH}}" \
+    "${PYTHON_BIN}" -m uhome_server.cli installer "$@"
+}
 
 STAGE_DIR="${WORK_DIR}/stage"
 TARGET_ROOT="${WORK_DIR}/target"
@@ -166,13 +180,10 @@ if [[ "${SKIP_WIRING}" -eq 1 ]]; then
 fi
 
 # ── 5. Runtime + console assets ────────────────────────────────────────────
-log "[5/6] Installing the runtime and console assets..."
-if [[ ! -d "${HOMENOOK_HOME}/venv" ]]; then
-  python3 -m venv "${HOMENOOK_HOME}/venv"
-  "${HOMENOOK_HOME}/venv/bin/python" -m pip install --quiet --upgrade pip
-  "${HOMENOOK_HOME}/venv/bin/python" -m pip install --quiet "${REPO_ROOT}"
-fi
-log "  runtime at ${HOMENOOK_HOME}/venv"
+log "[5/6] Installing the console assets..."
+# No runtime venv is created here: the service runs from the canonical
+# family venv with this checkout's src/ on PYTHONPATH (see the unit below).
+log "  runtime: ${PYTHON_BIN} (canonical venv, PYTHONPATH=${REPO_ROOT}/src)"
 
 CONSOLE_DIST="${REPO_ROOT}/apps/console/dist"
 install -d "${HOMENOOK_HOME}/apps/console"
@@ -212,9 +223,10 @@ User=${HOMENOOK_USER}
 WorkingDirectory=${HOMENOOK_HOME}
 Environment="PYTHONUNBUFFERED=1"
 Environment="UDOS_HOME=${HOMENOOK_HOME}/state"
+Environment="PYTHONPATH=${REPO_ROOT}/src"
 Environment="UHOME_MEDIA_ROOT=${HOMENOOK_MEDIA_ROOT}"
 EnvironmentFile=-${HOMENOOK_HOME}/config/environment.env
-ExecStart=${HOMENOOK_HOME}/venv/bin/python -m uvicorn uhome_server.app:app --host 0.0.0.0 --port ${HOMENOOK_PORT}
+ExecStart=${PYTHON_BIN} -m uvicorn uhome_server.app:app --host 0.0.0.0 --port ${HOMENOOK_PORT}
 Restart=on-failure
 RestartSec=5
 StandardOutput=journal

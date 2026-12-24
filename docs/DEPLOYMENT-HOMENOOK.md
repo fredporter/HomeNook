@@ -59,8 +59,9 @@ ffmpeg -version
 git clone https://github.com/fredporter/HomeNook.git
 cd HomeNook
 
-# Prepare the product-owned environment and console assets
-UDOS_USE_SHARED_RESOURCES=0 bash scripts/run-homenook-server-checks.sh
+# Verify from the canonical family venv (~/Code/MarkSmith/backend/.venv via
+# PYTHONPATH; install/repair family hosts with Sonic) and build console assets
+bash scripts/run-homenook-server-checks.sh
 (cd apps/console && npm run build)
 
 # Dry-run against a verified bundle, then install (requires sudo)

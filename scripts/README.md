@@ -16,7 +16,7 @@ Boundary rule:
 
 Current validation entrypoint:
 
-- `run-homenook-server-checks.sh` for editable install bootstrap and repo test
-  execution
+- `run-homenook-server-checks.sh` for repo test execution from the canonical
+  family venv (`~/Code/MarkSmith/backend/.venv`, via `PYTHONPATH`)
 - `first-run-launch.sh` for direct local server plus console/kiosk launch
 - `first-run-launch.command` as the macOS wrapper for the launcher script

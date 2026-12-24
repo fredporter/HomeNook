@@ -35,17 +35,17 @@ WARN=0
 # Helper functions
 pass() {
   echo -e "${GREEN}✓ PASS${NC}: $1"
-  ((PASS++))
+  PASS=$((PASS + 1))  # ((x++)) returns 1 when x=0 under set -e
 }
 
 fail() {
   echo -e "${RED}✗ FAIL${NC}: $1"
-  ((FAIL++))
+  FAIL=$((FAIL + 1))  # ((x++)) returns 1 when x=0 under set -e
 }
 
 warn() {
   echo -e "${YELLOW}⚠ WARN${NC}: $1"
-  ((WARN++))
+  WARN=$((WARN + 1))  # ((x++)) returns 1 when x=0 under set -e
 }
 
 info() {
@@ -130,17 +130,16 @@ else
   fail "Installation may not be complete"
 fi
 
-# Check runtime python environment (shared lane or local fallback)
+# Check runtime python environment: the one canonical venv per device
+# (~/Code/MarkSmith/backend/.venv), family code via PYTHONPATH. Per-repo or
+# ~/.udos venvs are not created or expected.
+CANONICAL_PYTHON="$(cd "$(dirname "$0")/../.." && pwd)/MarkSmith/backend/.venv/bin/python"
 if [ -n "${UDOS_SHARED_PYTHON_BIN:-}" ] && [ -x "${UDOS_SHARED_PYTHON_BIN}" ]; then
   pass "Shared Python available at ${UDOS_SHARED_PYTHON_BIN}"
-elif [ -x "$HOME/.udos/envs/family-py311/bin/python" ]; then
-  pass "Shared Python available at $HOME/.udos/envs/family-py311/bin/python"
-elif [ -d "$HOME/.udos/venv/homenook-server" ] && [ -f "$HOME/.udos/venv/homenook-server/bin/activate" ]; then
-  pass "Python virtualenv exists at $HOME/.udos/venv/homenook-server"
-elif [ -d "$HOME/.udos/venv/uhome-server" ] && [ -f "$HOME/.udos/venv/uhome-server/bin/activate" ]; then
-  pass "Python virtualenv exists at $HOME/.udos/venv/uhome-server"
+elif [ -x "${CANONICAL_PYTHON}" ]; then
+  pass "Canonical family venv available at ${CANONICAL_PYTHON}"
 else
-  warn "No explicit Python environment detected (~/.udos/venv/homenook-server absent and shared lane not found)"
+  warn "Canonical family venv not found at ${CANONICAL_PYTHON} (install/repair via Sonic; no per-repo venv is created)"
 fi
 
 echo ""

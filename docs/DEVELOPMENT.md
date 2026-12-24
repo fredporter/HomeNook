@@ -111,19 +111,22 @@ USX tokens are **not** vendored here. The console imports the canonical package 
 ## Verified baseline
 
 ```bash
-# Python — product-owned, gitignored environment at ./.venv
-UDOS_USE_SHARED_RESOURCES=0 bash scripts/run-homenook-server-checks.sh
+# Python — one canonical venv per device (~/Code/MarkSmith/backend/.venv),
+# family code via PYTHONPATH; no per-repo venv is created
+bash scripts/run-homenook-server-checks.sh
 
 # Console — typecheck (vue-tsc) then production build (vite)
 cd apps/console && npm run build
 ```
 
-- `scripts/run-homenook-server-checks.sh` defaults `UDOS_VENV_DIR` to `<repo>/.venv`,
-  matching the workspace rule that a Python virtualenv is product-owned and
-  gitignored. It creates the environment, installs `-e ".[dev]"` and then runs the
-  whole suite; override `UDOS_VENV_DIR` only when a caller needs a different
-  product-owned path (CI does). The ambient `python3` is *not* the baseline: it can
-  carry `pytest` without this package's runtime dependencies.
+- `scripts/run-homenook-server-checks.sh` runs the whole suite from the one
+  canonical venv per device (`~/Code/MarkSmith/backend/.venv`) with `src/` on
+  `PYTHONPATH`, fail-closed with a Sonic pointer if that venv is missing; it
+  creates no per-repo venv and does not pip-install into the shared venv
+  (family dependencies are managed in MarkSmith/backend). Only an explicitly
+  set `UDOS_VENV_DIR` (CI's ephemeral runner temp dir) creates a throwaway
+  venv there. The ambient `python3` is *not* the baseline: it can carry
+  `pytest` without this package's runtime dependencies.
 - The console **build** resolves `@udos/usx-tokens` to the sibling
   `../uCore/packages/usx-tokens`. That is a declared build-time alias, not a
   vendored copy and not a runtime dependency: an installed HomeNook never needs a

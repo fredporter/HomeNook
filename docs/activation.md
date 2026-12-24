@@ -39,8 +39,10 @@ scripts/run-homenook-server-checks.sh
 
 This command:
 
-- bootstraps a local `~/.udos/venv/uhome-server` runtime only when needed
-- installs the editable dev dependencies
+- runs from the one canonical venv per device
+  (`~/Code/MarkSmith/backend/.venv`) with `src/` on `PYTHONPATH`,
+  fail-closed with a Sonic pointer if it is missing; no per-repo venv
+  is created (only CI's explicit `UDOS_VENV_DIR` is ephemeral)
 - runs the current `pytest` suite for the active server package
 
 ## GitHub Actions
