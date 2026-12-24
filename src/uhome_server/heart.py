@@ -6,6 +6,10 @@ Read-only: advertises capabilities and home service health, changes nothing.
 from __future__ import annotations
 import json, os, shutil, socket, subprocess, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+try:
+    from .network import network_inventory
+except ImportError:
+    from network import network_inventory
 
 SERVICES = [
     ("marksmith", "http://127.0.0.1:8484/api/health", "marksmith-backend.service"),
@@ -63,6 +67,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
             self._json({"status": "ok", "service": "homenook-heart"})
+        elif self.path == "/network":
+            self._json(network_inventory())
         elif self.path == "/capabilities":
             self._json(capabilities())
         elif self.path in ("/", "/status"):
@@ -76,7 +82,7 @@ class Handler(BaseHTTPRequestHandler):
                         f"<h1>HomeNook Heart — {s['host']}</h1>"
                         f"<p>Capabilities: {', '.join(s['capabilities'])}</p>"
                         f"<p>Steam: {s['steam']['state']} · Docker: {s['docker']['installed']}</p>"
-                        f"<ul>{rows}</ul><p><a href='/status'>JSON status</a></p>").encode()
+                        f"<ul>{rows}</ul><p><a href='/status'>JSON status</a> · <a href='/network'>Home network</a></p>").encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(html)))

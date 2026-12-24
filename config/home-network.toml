@@ -1,0 +1,72 @@
+# Home Networking config sheet — $Variables substituted at load (env or [variables]).
+# Privacy: tailnet/LAN only. Never publish this inventory publicly.
+[variables]
+tailnet = "tailc7bdeb.ts.net"
+lan_cidr = "192.168.20.0/24"
+gateway = "192.168.20.1"
+heart_port = "8488"
+
+[network]
+name = "Fred home network"
+lan_cidr = "$lan_cidr"
+gateway = "$gateway"
+tailnet = "$tailnet"
+exposure = "tailnet-only"   # heart /network via Tailscale Serve, loopback bind
+
+[[devices]]
+id = "dell-mint"
+name = "Dell-Mint"
+role = "linux-host / home-server-heart"
+owner = "Fred"
+connection = ["wifi", "tailnet"]  # ethernet enp0s31f6 present, down
+lan_ip = "192.168.20.12"
+tailnet_ip = "100.85.215.116"
+dns = "dell-mint.$tailnet"
+services = ["marksmith:8484/8443", "beacon:8495", "heart:$heart_port", "wordpress-home:8486", "verification:8496", "public-webhost-funnel:10000", "cronova-shadow", "docker", "steam"]
+
+[[devices]]
+id = "freddy-imac"
+name = "Freddy iMac"
+role = "apple-host / Apple Intelligence bridge"
+owner = "Fred"
+connection = ["lan", "tailnet"]
+lan_ip = "192.168.20.5"
+tailnet_ip = "100.122.213.45"
+dns = "freddy-imac.$tailnet"
+services = ["marksmith:8443", "snackbar-bridge:8490", "apple-intelligence-shortcuts", "popcorn-menu"]
+
+[[devices]]
+id = "macbook"
+name = "MacBook"
+role = "workstation (offline, sync on wake)"
+owner = "Fred"
+connection = ["tailnet"]
+tailnet_ip = "100.125.118.72"
+dns = "macbook.$tailnet"
+services = ["marksmith", "vault-canonical-pending"]
+
+[[devices]]
+id = "muse"
+name = "Agent Digital (Muse)"
+role = "agent / orchestrator"
+owner = "Fred"
+connection = ["tailnet"]
+tailnet_ip = "100.70.51.76"
+dns = "muse.$tailnet"
+services = ["ssh-to-hosts", "late-shift"]
+
+[[devices]]
+id = "gateway"
+name = "Home gateway/router"
+role = "gateway / DHCP / WiFi"
+owner = "Fred"
+connection = ["lan", "wifi"]
+lan_ip = "$gateway"
+services = ["dhcp", "dns", "wifi-ap"]
+
+# Registry scaffold: claim unknown devices by adding a [[devices]] block
+# with name/role/owner/connection. Unclaimed LAN neighbours appear in
+# /network unclaimed[] until registered here.
+[registry]
+claim_fields = ["name", "role", "owner", "connection"]
+unknown_policy = "list-unclaimed, never port-scan"
