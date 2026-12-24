@@ -40,7 +40,7 @@ def capabilities():
     steam = shutil.which("steam") is not None
     docker = shutil.which("docker") is not None
     bridge = _probe("https://freddy-imac.tailc7bdeb.ts.net:8490/health")
-    caps = ["linux", "home-server-heart", "beacon", "device-modules"]
+    caps = ["linux", "home-server-heart", "beacon", "device-modules", "teletext-reader", "gridcore-media"]
     vault_root = Path.home() / "Vaults" / "User"  # physical branch; ~/Vault UnionFS view
     vault_pub = (vault_root / "published").is_dir()
     if vault_pub: caps.append("vault-publisher")
@@ -60,6 +60,15 @@ def capabilities():
                   "beacon_url": "https://dell-mint.tailc7bdeb.ts.net:8499/",
                   "source_of_truth": "dell-mint"}, "device_modules": {"api": "http://127.0.0.1:8484/api/modules?device=dell-mint", "devices": ["dell-mint","imac","macbook"]},
     }
+
+def media_sources():
+    """GridCore media sources — honest placeholders until each lane wires up."""
+    return {"schema": "homenook.media/1", "sources": [
+        {"id": "homenook", "label": "HomeNook", "state": "placeholder"},
+        {"id": "steam", "label": "Steam", "state": "installed" if shutil.which("steam") else "pending-install"},
+        {"id": "dtv", "label": "DTV", "state": "placeholder", "note": "no tuner wired"},
+    ], "teletext": {"panel": "40x25", "spread": "book", "surface": "/media"},
+        "device_library": "sonic library catalogue --json"}
 
 def status():
     return {"service": "homenook-heart", "status": "ok",
@@ -82,6 +91,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(sync_status())
         elif self.path == "/network":
             self._json(network_inventory())
+        elif self.path == "/media":
+            self._json(media_sources())
         elif self.path == "/capabilities":
             self._json(capabilities())
         elif self.path in ("/", "/status"):
