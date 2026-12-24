@@ -88,3 +88,10 @@ state/
 
 # Vite cache
 **/.vite/
+
+# Secret baseline (Snackbar Secret Store rule, 2026-12-24)
+!.env.example
+secrets.enc
+*.enc
+*.age
+secure.md
