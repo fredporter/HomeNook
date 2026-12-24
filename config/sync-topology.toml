@@ -1,0 +1,66 @@
+# Sync topology config sheet — $Variables substituted at load (env overrides).
+# Fred vision 2026-12-24: all devices sync via ~/Documents, ~/Documents/Shared
+# and ~/Public mirror sites. Dell is public beacon publisher of /Public.
+# Macs keep iCloud-synced ~/Documents (vault user + shared content).
+# Standard: $UPPER_SNAKE (Sonic docs/SYSTEM-VARIABLES-AND-THEMES.md).
+[variables]
+TAILNET_DOMAIN = "tailc7bdeb.ts.net"
+HEART_PORT = "8488"
+PUBLIC_FUNNEL_PORT = "10000"
+VAULT_BEACON_PORT = "8499"
+GK_BEACON_PORT = "8495"
+
+[topology]
+model = "documents-shared-public-mirror"
+source_of_truth_public = "dell-mint"   # Dell canonical for ~/Public publishing
+source_of_truth_documents = "icloud-macs"  # Macs iCloud canonical; Dell mirrors
+shared_direction = "macs-icloud-to-dell-mirror"
+public_direction = "dell-canonical-to-beacon-funnel"
+conflict_policy = "keep-both"          # never overwrite; suffix + receipt
+delete_policy = "never-auto"           # no sync deletes without Fred approval
+personal_policy = "fail-closed"        # personal: true never mirrored/published
+
+[[hosts]]
+id = "dell-mint"
+role = "always-on linux server / public beacon publisher"
+documents = "$HOME/Documents"
+shared = "$HOME/Documents/Shared"
+public = "$HOME/Public"
+vault = "$HOME/Vaults/User"
+public_url = "https://dell-mint.$TAILNET_DOMAIN:$PUBLIC_FUNNEL_PORT/"
+heart_url = "https://dell-mint.$TAILNET_DOMAIN:$HEART_PORT/"
+
+[[hosts]]
+id = "freddy-imac"
+role = "apple host / iCloud documents mirror"
+documents = "$HOME/Documents"
+shared = "$HOME/Documents/Shared"
+public = "$HOME/Public"
+sync = "icloud-documents"
+
+[[hosts]]
+id = "macbook"
+role = "workstation / iCloud documents mirror"
+documents = "$HOME/Documents"
+shared = "$HOME/Documents/Shared"
+public = "$HOME/Public"
+sync = "icloud-documents"
+
+[roots.documents]
+canonical = "icloud-macs"
+dell_role = "mirror-target"
+contains = "Vault (user), Binder, Sandbox, project folders"
+exposure = "tailnet-only"
+
+[roots.shared]
+canonical = "icloud-macs"
+dell_role = "mirror-target"
+contains = "shared-seed, capsules, social-feed-vault, fixtures"
+exposure = "tailnet-only"
+
+[roots.public]
+canonical = "dell-mint"
+dell_role = "publisher"
+contains = "mirror sites: global-knowledge, doc-sites, learning, assets"
+exposure = "public-funnel"
+receipts = "$HOME/Vaults/User/shared/receipts"

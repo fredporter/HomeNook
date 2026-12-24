@@ -1,0 +1,30 @@
+// Fred Google lane scaffold - NO credentials. First launch: sign in via OAuth2 in GUI.
+// Gmail IMAP (server1) - replace $GMAIL_ADDRESS placeholder identity in GUI setup.
+user_pref("mail.accountmanager.accounts", "account1,account2");
+user_pref("mail.accountmanager.defaultaccount", "account1");
+user_pref("mail.account.account1.server", "server1");
+user_pref("mail.account.account1.identities", "id1");
+user_pref("mail.identity.id1.fullName", "Fred Porter");
+user_pref("mail.identity.id1.useremail", "$GMAIL_ADDRESS");
+user_pref("mail.identity.id1.smtpServer", "smtp1");
+user_pref("mail.server.server1.type", "imap");
+user_pref("mail.server.server1.hostname", "imap.gmail.com");
+user_pref("mail.server.server1.port", 993);
+user_pref("mail.server.server1.socketType", 3);
+user_pref("mail.server.server1.authMethod", 10);
+user_pref("mail.server.server1.userName", "$GMAIL_ADDRESS");
+user_pref("mail.server.server1.name", "Gmail (Google lane)");
+user_pref("mail.smtpserver.smtp1.hostname", "smtp.gmail.com");
+user_pref("mail.smtpserver.smtp1.port", 465);
+user_pref("mail.smtpserver.smtp1.socketType", 3);
+user_pref("mail.smtpserver.smtp1.authMethod", 10);
+user_pref("mail.smtpserver.smtp1.username", "$GMAIL_ADDRESS");
+// NNTP newsreader (server2) - set $NNTP_HOST in GUI; Feedmachine parses, Thunderbird reads.
+user_pref("mail.account.account2.server", "server2");
+user_pref("mail.server.server2.type", "nntp");
+user_pref("mail.server.server2.hostname", "$NNTP_HOST");
+user_pref("mail.server.server2.port", 563);
+user_pref("mail.server.server2.socketType", 3);
+user_pref("mail.server.server2.name", "Newsgroups (Feedmachine handoff)");
+user_pref("mailnews.start_page.enabled", false);
+user_pref("mail.chat.enabled", false);

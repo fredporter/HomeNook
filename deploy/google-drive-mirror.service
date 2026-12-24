@@ -1,0 +1,8 @@
+[Unit]
+Description=Google Drive mirror (Dell Google lane, mirror-first)
+After=network-online.target
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Code/HomeNook
+Environment=PYTHONPATH=%h/Code/HomeNook/src
+ExecStart=/usr/bin/python3 -m uhome_server.google_drive_mirror --local %h/Documents --remote gdrive-dell:uDOS-Dell-Mirror/Documents

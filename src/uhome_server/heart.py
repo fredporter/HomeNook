@@ -5,16 +5,20 @@ Read-only: advertises capabilities and home service health, changes nothing.
 """
 from __future__ import annotations
 import json, os, shutil, socket, subprocess, urllib.request
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 try:
     from .network import network_inventory
+    from .sync_topology import sync_status
 except ImportError:
     from network import network_inventory
+    from sync_topology import sync_status
 
 SERVICES = [
     ("marksmith", "http://127.0.0.1:8484/api/health", "marksmith-backend.service"),
     ("beacon-global-knowledge", "http://127.0.0.1:8495/health", "beacon-global-knowledge.service"),
     ("public-webhost", "http://127.0.0.1:8090/", "public-webhost.service"),
+    ("vault-beacon", "http://127.0.0.1:8499/health", "vault-beacon.service"),
 ]
 
 def _probe(url, timeout=2):
@@ -36,7 +40,11 @@ def capabilities():
     steam = shutil.which("steam") is not None
     docker = shutil.which("docker") is not None
     bridge = _probe("https://freddy-imac.tailc7bdeb.ts.net:8490/health")
-    caps = ["linux", "home-server-heart", "beacon"]
+    caps = ["linux", "home-server-heart", "beacon", "device-modules"]
+    vault_root = Path.home() / "Vaults" / "User"  # physical branch; ~/Vault UnionFS view
+    vault_pub = (vault_root / "published").is_dir()
+    if vault_pub: caps.append("vault-publisher")
+    if (Path.home() / "Public").is_dir(): caps += ["sync-topology", "mirror-publisher"]
     if docker: caps.append("docker")
     if steam: caps.append("steam")
     if bridge["reachable"]: caps.append("apple-intelligence-bridge")
@@ -48,6 +56,9 @@ def capabilities():
                   "install": "sudo apt install steam-installer (Ubuntu multiverse, official Valve client); first launch needs Fred Steam login + licence accept"},
         "docker": {"installed": docker, "wordpress": "planned: local Docker/Depot WordPress for home wp-user features"},
         "bridge": bridge,
+        "vault": {"root": str(vault_root), "view": str(Path.home() / "Vault"), "publisher": vault_pub,
+                  "beacon_url": "https://dell-mint.tailc7bdeb.ts.net:8499/",
+                  "source_of_truth": "dell-mint"}, "device_modules": {"api": "http://127.0.0.1:8484/api/modules?device=dell-mint", "devices": ["dell-mint","imac","macbook"]},
     }
 
 def status():
@@ -67,6 +78,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
             self._json({"status": "ok", "service": "homenook-heart"})
+        elif self.path == "/sync":
+            self._json(sync_status())
         elif self.path == "/network":
             self._json(network_inventory())
         elif self.path == "/capabilities":
@@ -82,7 +95,7 @@ class Handler(BaseHTTPRequestHandler):
                         f"<h1>HomeNook Heart — {s['host']}</h1>"
                         f"<p>Capabilities: {', '.join(s['capabilities'])}</p>"
                         f"<p>Steam: {s['steam']['state']} · Docker: {s['docker']['installed']}</p>"
-                        f"<ul>{rows}</ul><p><a href='/status'>JSON status</a> · <a href='/network'>Home network</a></p>").encode()
+                        f"<ul>{rows}</ul><p><a href='/status'>JSON status</a> · <a href='/network'>Home network</a> · <a href='/sync'>Sync topology</a></p>").encode()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(html)))

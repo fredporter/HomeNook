@@ -1,0 +1,19 @@
+# Dedupe archive config sheet — $Variables, Dell consolidates duplicates.
+# Fred vision 2026-12-24. Dry-run default; removal only after archive
+# verified + stub written + receipt. No real user files without Fred tap.
+[variables]
+ARCHIVE_ROOT = "$HOME/Vaults/User/shared/dedupe-archive"
+DOCUMENTS_ROOT = "$HOME/Documents"
+SHARED_ROOT = "$HOME/Documents/Shared"
+PUBLIC_ROOT = "$HOME/Public"
+
+[dedupe]
+archive = "$ARCHIVE_ROOT"
+roots = ["$DOCUMENTS_ROOT", "$SHARED_ROOT", "$PUBLIC_ROOT"]
+dry_run_default = true
+keep_first_copy = true
+stub_format = "markdown-frontmatter"
+hash = "sha256"
+source_of_truth = "dell-mint"
+mac_documents = "icloud-retained"   # Macs keep iCloud ~/Documents user+shared
+public_publisher = "dell-beacon"    # Dell publishes ~/Public mirror sites

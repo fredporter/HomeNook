@@ -1,0 +1,23 @@
+# Apple <-> Google bridge config sheet ($UPPER_SNAKE, dry-run default)
+[variables]
+BRIDGE_HOST = "dell-mint"
+APPLE_HOST = "freddy-imac"
+DRY_RUN = "true"
+CONFLICT_POLICY = "keep-both"
+GOOGLE_CREDENTIAL_REF = "snackbar://snackbar/google/bridge-credential"
+ICLOUD_CREDENTIAL_REF = "snackbar://snackbar/icloud/app-password"
+
+[lanes.contacts]
+apple = "vcard via iMac bridge / iCloud CardDAV export"
+google = "People API shape"
+personal = "fail-closed"
+
+[lanes.reminders]
+apple = "VTODO via iMac bridge / iCloud CalDAV"
+google = "Tasks API shape"
+personal = "fail-closed"
+
+[lanes.docs]
+apple = "markdown vault Documents/Shared"
+google = "Drive text/markdown, Docs editing view"
+personal = "fail-closed"

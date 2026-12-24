@@ -1,0 +1,13 @@
+# Thunderbird Google lane - config sheet ($UPPER_SNAKE, secrets never on sheet)
+[snack]
+name = "thunderbird-google-lane"
+capabilities = ["gmail-imap", "nntp-newsreader"]
+[variables]
+GMAIL_ADDRESS = "REPLACE-ME@example.invalid"
+NNTP_HOST = "news.example.invalid"
+NNTP_PORT = "563"
+THUNDERBIRD_PROFILE = "fred-google"
+[run]
+install = "thunderbird=1:153.9.0esr+linuxmint1 (Mint repo, never snap)"
+profile_dir = "$HOME/.thunderbird/fred-google.default"
+auth = "OAuth2 in GUI at first launch; no credential stored in repo/profile scaffold"

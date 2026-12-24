@@ -1,0 +1,35 @@
+# Google Drive mirror config sheet — Option A full Google lane, Fred 2026-12-24.
+# Dell Google lane = iCloud-equivalent for Linux host. One cloud per host role:
+# Macs iCloud Documents, Dell Google Drive mirror. Never both sync same tree.
+# $UPPER_SNAKE standard; secrets only as snackbar:// references, never literals.
+[variables]
+DRIVE_REMOTE = "gdrive-dell"
+DRIVE_ROOT = "uDOS-Dell-Mirror"
+DOCUMENTS_ROOT = "$HOME/Documents"
+SHARED_ROOT = "$HOME/Documents/Shared"
+RECEIPTS_ROOT = "$HOME/Vaults/User/shared/receipts"
+MIRROR_INTERVAL = "30min"
+
+[mirror]
+mode = "mirror-first"          # one-way Dell -> Drive until proven; no bisync yet
+direction = "dell-to-drive"
+dry_run_default = true
+checksum = true
+conflict_policy = "keep-both"  # rclone --backup-dir dated, never overwrite blind
+delete_policy = "never-auto"   # no --delete; deletions are Fred-approved only
+personal_policy = "fail-closed" # Personal/, private/, personal:true excluded
+auth = "fred-browser-oauth"    # credentials never handled by agent
+token_ref = "snackbar://snackbar/google-drive/rclone-token"
+timer_enabled = false          # systemd timer installed disabled until auth proven
+
+[[roots]]
+id = "documents"
+local = "$DOCUMENTS_ROOT"
+remote = "$DRIVE_REMOTE:$DRIVE_ROOT/Documents"
+exclude = ["Personal/**", "private/**", "**/personal/**", ".git/**", "Vaults/**"]
+
+[[roots]]
+id = "shared"
+local = "$SHARED_ROOT"
+remote = "$DRIVE_REMOTE:$DRIVE_ROOT/Documents-Shared"
+exclude = ["Personal/**", "private/**", ".git/**"]
