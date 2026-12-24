@@ -1,0 +1,28 @@
+# Vault publishing config sheet — $Variables substituted at load (env overrides).
+# Dell is the always-on server and vault publishing source of truth (Fred, 2026-12-24).
+# Privacy: tailnet-only. Published editions are read-only; source binders never served raw.
+[variables]
+VAULT_ROOT = "$HOME/Vaults/User"  # physical cow branch; ~/Vault is its UnionFS view
+BEACON_PORT = "8499"
+TAILNET_DOMAIN = "tailc7bdeb.ts.net"
+
+[vault]
+root = "$VAULT_ROOT"
+view = "$HOME/Vault"  # UnionFS merged view (write via branch; double-mounted, direct writes denied)
+binders = "$VAULT_ROOT/binders"
+shared = "$VAULT_ROOT/shared"
+published = "$VAULT_ROOT/published"
+receipts = "$VAULT_ROOT/shared/receipts"
+# Separate, NOT canonical: ~/Documents/Vault is the empty MarkSmith seed
+# (index/Memory/Sandbox). Real vault data migrates into $VAULT_ROOT later,
+# binder by binder, with Fred approval. Legacy ~/Vault/DevStudio symlink untouched.
+seed_vault = "$HOME/Documents/Vault"
+source_of_truth = "dell-mint"
+
+[publishing]
+exposure = "tailnet-only"
+beacon_port = "$BEACON_PORT"
+beacon_url = "https://dell-mint.$TAILNET_DOMAIN:$BEACON_PORT/"
+clean_edition = true        # strip scaffold blocks; fail-closed on personal: true
+receipt_per_publish = true
+publish_requires = "explicit"  # no auto-publish; operator runs publish <slug>

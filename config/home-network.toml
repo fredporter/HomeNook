@@ -1,16 +1,16 @@
 # Home Networking config sheet — $Variables substituted at load (env or [variables]).
 # Privacy: tailnet/LAN only. Never publish this inventory publicly.
 [variables]
-tailnet = "tailc7bdeb.ts.net"
-lan_cidr = "192.168.20.0/24"
-gateway = "192.168.20.1"
-heart_port = "8488"
+TAILNET_DOMAIN = "tailc7bdeb.ts.net"
+LAN_CIDR = "192.168.20.0/24"
+GATEWAY_IP = "192.168.20.1"
+HEART_PORT = "8488"
 
 [network]
 name = "Fred home network"
-lan_cidr = "$lan_cidr"
-gateway = "$gateway"
-tailnet = "$tailnet"
+lan_cidr = "$LAN_CIDR"
+gateway = "$GATEWAY_IP"
+tailnet = "$TAILNET_DOMAIN"
 exposure = "tailnet-only"   # heart /network via Tailscale Serve, loopback bind
 
 [[devices]]
@@ -21,8 +21,8 @@ owner = "Fred"
 connection = ["wifi", "tailnet"]  # ethernet enp0s31f6 present, down
 lan_ip = "192.168.20.12"
 tailnet_ip = "100.85.215.116"
-dns = "dell-mint.$tailnet"
-services = ["marksmith:8484/8443", "beacon:8495", "heart:$heart_port", "wordpress-home:8486", "verification:8496", "public-webhost-funnel:10000", "cronova-shadow", "docker", "steam"]
+dns = "dell-mint.$TAILNET_DOMAIN"
+services = ["marksmith:8484/8443", "beacon:8495", "heart:$HEART_PORT", "wordpress-home:8486", "verification:8496", "public-webhost-funnel:10000", "cronova-shadow", "docker", "steam"]
 
 [[devices]]
 id = "freddy-imac"
@@ -32,7 +32,7 @@ owner = "Fred"
 connection = ["lan", "tailnet"]
 lan_ip = "192.168.20.5"
 tailnet_ip = "100.122.213.45"
-dns = "freddy-imac.$tailnet"
+dns = "freddy-imac.$TAILNET_DOMAIN"
 services = ["marksmith:8443", "snackbar-bridge:8490", "apple-intelligence-shortcuts", "popcorn-menu"]
 
 [[devices]]
@@ -42,7 +42,7 @@ role = "workstation (offline, sync on wake)"
 owner = "Fred"
 connection = ["tailnet"]
 tailnet_ip = "100.125.118.72"
-dns = "macbook.$tailnet"
+dns = "macbook.$TAILNET_DOMAIN"
 services = ["marksmith", "vault-canonical-pending"]
 
 [[devices]]
@@ -52,7 +52,7 @@ role = "agent / orchestrator"
 owner = "Fred"
 connection = ["tailnet"]
 tailnet_ip = "100.70.51.76"
-dns = "muse.$tailnet"
+dns = "muse.$TAILNET_DOMAIN"
 services = ["ssh-to-hosts", "late-shift"]
 
 [[devices]]
@@ -61,7 +61,7 @@ name = "Home gateway/router"
 role = "gateway / DHCP / WiFi"
 owner = "Fred"
 connection = ["lan", "wifi"]
-lan_ip = "$gateway"
+lan_ip = "$GATEWAY_IP"
 services = ["dhcp", "dns", "wifi-ap"]
 
 # Registry scaffold: claim unknown devices by adding a [[devices]] block
