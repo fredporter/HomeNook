@@ -1,3 +1,14 @@
+# Superseded HomeNook document — historical evidence only
+
+> **Do not follow the setup commands below.** This guide predates the
+> revival plan; its ports/paths describe a previous attempt. Current
+> scope: [../README.md](../README.md). No supported HomeNook
+> quickstart exists yet; family hosts use Sonic 0.1.0 (one
+> platform-detected link, Setup Story + health proof, gate 1 USB
+> pending) and the one canonical venv
+> `~/Code/MarkSmith/backend/.venv` via `PYTHONPATH`.
+
+---
 # HomeNook Setup Guide
 
 **Last updated:** 2026-07-08

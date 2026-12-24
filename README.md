@@ -18,5 +18,38 @@ deployment guidance, and tests live in this repository. See the
 Older setup guides and release claims describe previous attempts. Use the
 revival plan for current scope; a tested installation guide is a sprint exit
 requirement. This planning pass preserves runtime source for characterization.
+There is no supported end-user quickstart yet — `QUICKSTART.md` and
+`FIRST-TIME-INSTALL.md` are superseded stubs, and the pre-revival
+guides under `server/` and `docs/SETUP.md` are historical evidence,
+not install instructions (their per-repo venv steps conflict with
+the one-canonical-venv rule and must not be followed on family hosts).
+
+**Easy install (family hosts):** Sonic 0.1.0 one platform-detected
+install link (GitHub Releases) — Linux `sonic_0.1.0_amd64.deb`
+bootstrap, macOS interim `Sonic-0.1.0.command` launcher — then the
+Setup Story and health proof. The 0.1.0 tag is pending gate 1, the
+CmMint reference-USB boot test. Host roles: Dell = Linux host,
+iMac = Apple host, MacBook = workstation. One canonical venv per
+device (`~/Code/MarkSmith/backend/.venv`); family code runs from it
+via `PYTHONPATH` — no per-repo venvs or alias symlinks.
+
+Developer check that does work today, from the canonical venv:
+
+```bash
+cd ~/Code/HomeNook
+PYTHONPATH=src ~/Code/MarkSmith/backend/.venv/bin/python -m uhome_server.cli --help
+```
+
+Known gap (2026-12-24): `scripts/install.sh --dry-run` currently
+refuses to run without a product-owned `~/Code/HomeNook/.venv`, and
+the canonical venv lacks `fastapi`/`uvicorn`/`markdown`. Migrating
+the installer/check scripts to the canonical venv is outstanding —
+do not create a per-repo venv to work around it. The bundle target
+`/opt/homenook/venv` in [docs/INSTALLER.md](docs/INSTALLER.md) is the
+standalone appliance install root, not a family-host dev venv.
+
+Dell host note: the media vault is `~/Vaults/User` (UnionFS retired);
+the dedupe archive is `~/Vaults/User/shared/dedupe-archive`
+(3.84GB reclaimed, 2026-12-24).
 
 Implementation entry point: [Gemini handover](docs/GEMINI-HANDOVER.md).

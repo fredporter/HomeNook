@@ -30,11 +30,24 @@ executor is not duplicated.
 
 ## Quick Install
 
+> Family-host conflict (2026-12-24): step 1 below creates a
+> product-owned `~/Code/HomeNook/.venv`, which violates the
+> one-canonical-venv rule on Dell/iMac/MacBook
+> (`~/Code/MarkSmith/backend/.venv`, family code via `PYTHONPATH`).
+> Verified on dell-mint: `scripts/install.sh --dry-run` refuses to
+> run without that per-repo venv. Do not create it on a family host;
+> migrating the installer/check scripts to the canonical venv is
+> outstanding. The `/opt/homenook/venv` bundle target is the
+> standalone appliance install root, a separate concern. Family
+> installation overall is via Sonic 0.1.0 (one platform-detected
+> link, Setup Story + health proof, gate 1 USB pending).
+
 ```bash
 # 1. Product-owned Python environment (gitignored, required by the installer)
+#    STANDALONE APPLIANCE ONLY — see family-host conflict note above.
 UDOS_USE_SHARED_RESOURCES=0 bash scripts/run-homenook-server-checks.sh
 
-# 2. Build the console (needs the sibling uCore token package at build time)
+# 2. Build the console (needs the sibling token package at build time)
 (cd apps/console && npm run build)
 
 # 3. Verify + plan only — no root, nothing written outside the work dir

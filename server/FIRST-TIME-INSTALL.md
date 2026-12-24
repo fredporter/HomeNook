@@ -1,3 +1,15 @@
+# Superseded HomeNook document — historical evidence only
+
+> **Do not follow the setup/install commands below on family hosts.**
+> They predate the revival plan and instruct per-repo venvs
+> (`~/.udos/venv/...`, `python3 -m venv`), which conflict with the
+> one-canonical-venv rule (`~/Code/MarkSmith/backend/.venv`, family
+> code via `PYTHONPATH`). Current scope: [../README.md](../README.md)
+> and the Gemini handover linked there. No supported HomeNook
+> quickstart exists yet; family installation is via Sonic 0.1.0
+> (Setup Story + health proof, gate 1 USB pending).
+
+---
 # First-Time Install Instructions
 
 Use this guide when setting up `uHOME-server` on a clean machine for the first time.
