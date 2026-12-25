@@ -263,8 +263,8 @@ def test_network_capabilities_combines_streaming_launcher_and_client_profiles(mo
         def list_channels(self):
             return [
                 {
-                    "channel_id": "channel.rewind.mtv",
-                    "display_name": "Music TV Rewind",
+                    "channel_id": "channel.rewind.music",
+                    "display_name": "Music Rewind",
                     "media_mode": "audio-video",
                 }
             ]

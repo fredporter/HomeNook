@@ -1,0 +1,34 @@
+# Music Rewind channel registry — sheet-driven, edit here not in code.
+# Narrowed revival (docs/MUSIC-REWIND.md): lean-back, embed-first, link-only.
+# No extraction, no download, no relay, no ad-free claim: upstream ads and
+# branding remain the upstream's. Disabled channels are not served.
+[variables]
+CHANNEL_ID = "channel.rewind.music"
+
+[[channels]]
+id = "$CHANNEL_ID"
+display_name = "Music Rewind"
+upstream_url = "https://www.youtube.com/@MTVClassic/streams"
+artwork_url = ""
+media_mode = "audio-video"
+playback = "embed-first"
+enabled = true
+policy_flags = ["youtube-embed", "embed-only", "link-only", "no-download", "no-relay", "upstream-ads-remain"]
+notes = "Always-on lean-back music channel. Embed/link to the official upstream stream only; ads and branding remain upstream."
+launcher_label = "Music Rewind"
+launcher_surface = "steam-launcher"
+
+# Retired in the narrowed revival until its rights posture is reviewed the
+# same way. Kept on the sheet so the decision is visible, not served.
+[[channels]]
+id = "channel.rewind.cartoons"
+display_name = "Cartoon Rewind"
+upstream_url = "https://www.youtube.com/@CartoonNetwork/streams"
+artwork_url = ""
+media_mode = "video"
+playback = "embed-first"
+enabled = false
+policy_flags = ["youtube-embed", "embed-only", "link-only", "no-download", "no-relay", "upstream-ads-remain"]
+notes = "Disabled: rights posture not yet reviewed."
+launcher_label = "Cartoon Rewind"
+launcher_surface = "steam-launcher"

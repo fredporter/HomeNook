@@ -4,7 +4,7 @@ Stdlib only. Loopback bind; expose tailnet-only via Tailscale Serve.
 Read-only: advertises capabilities and home service health, changes nothing.
 """
 from __future__ import annotations
-import json, os, shutil, socket, subprocess, urllib.request
+import json, os, shutil, socket, subprocess, tomllib, urllib.request
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 try:
@@ -36,11 +36,31 @@ def _unit(name):
     except Exception:
         return "unknown"
 
+def music_rewind():
+    """Enabled Music Rewind channels from the config sheet (read-only)."""
+    sheet = Path(__file__).resolve().parents[2] / "config" / "music-rewind.toml"
+    channels = []
+    try:
+        data = tomllib.loads(sheet.read_text(encoding="utf-8"))
+        variables = {k: str(v) for k, v in data.get("variables", {}).items()}
+        for e in data.get("channels", []):
+            if e.get("enabled", True):
+                cid = str(e.get("id", ""))
+                channels.append({"id": variables.get(cid[1:], cid) if cid.startswith("$") else cid,
+                                 "label": e.get("display_name", cid),
+                                 "playback": e.get("playback", "embed-first")})
+    except Exception:
+        channels = []
+    return {"state": "registry-ready" if channels else "sheet-unreadable",
+            "channels": channels, "sheet": "config/music-rewind.toml",
+            "note": "embed-first, link-only; upstream ads/branding remain; no extraction/download/relay"}
+
 def capabilities():
     steam = shutil.which("steam") is not None
     docker = shutil.which("docker") is not None
     bridge = _probe("https://freddy-imac.tailc7bdeb.ts.net:8490/health")
     caps = ["linux", "home-server-heart", "beacon", "device-modules", "teletext-reader", "gridcore-media"]
+    if music_rewind()["channels"]: caps.append("music-rewind")
     vault_root = Path.home() / "Vaults" / "User"  # physical branch; ~/Vault UnionFS view
     vault_pub = (vault_root / "published").is_dir()
     if vault_pub: caps.append("vault-publisher")
@@ -67,7 +87,9 @@ def media_sources():
         {"id": "homenook", "label": "HomeNook", "state": "placeholder"},
         {"id": "steam", "label": "Steam", "state": "installed" if shutil.which("steam") else "pending-install"},
         {"id": "dtv", "label": "DTV", "state": "placeholder", "note": "no tuner wired"},
-    ], "teletext": {"panel": "40x25", "spread": "book", "surface": "/media"},
+        {"id": "music-rewind", "label": "Music Rewind", "state": music_rewind()["state"],
+         "note": "lean-back embed-first channel; launcher/Steam tile starts a session"},
+    ], "music_rewind": music_rewind(), "teletext": {"panel": "40x25", "spread": "book", "surface": "/media"},
         "device_library": "sonic library catalogue --json"}
 
 def status():
