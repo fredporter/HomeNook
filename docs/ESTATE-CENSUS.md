@@ -47,7 +47,7 @@ Tailnet-only Serve: 8443 MarkSmith, 8486 WordPress, 8488 heart, 8495 beacon, 849
 
 ## Domains
 
-Public: agentdigital.co, agentdigital.com.au (+/travel), udo.guide, udo.space, udo.place, echonation.org.au. Tailnet: dell-mint, freddy-imac (stale freds-imac Serve entry still present), macbook, muse — all *.tailc7bdeb.ts.net.
+Public: agentdigital.co, agentdigital.com.au (+/travel), udo.guide, udo.space, udo.place, echonation.org.au. Tailnet: dell-mint, freddy-imac, macbook, muse — all *.tailc7bdeb.ts.net.
 
 ## Repos + scripts (Dell ~/Code)
 
@@ -58,7 +58,7 @@ Family 11 + CogSocial (local-only) + cronova + Depot. Old estate scripts: uServe
 1. loki restart loop; traefik unhealthy holding 80/443.
 2. Docker API *:2375, samba, 30001-5 all-interfaces — hardening queue.
 3. secret-server container exited but service running — two generations; Snackbar store canonical.
-4. Stale freds-imac Serve 8443 alongside freddy-imac.
+4. ~~Stale freds-imac Serve 8443~~ — cleaned 2026-12-25, freddy-imac 8443/8490 only.
 5. MacBook 10 legacy LaunchAgents vs iMac 4 — align or retire.
 6. Image duplicates ~1.5GB reclaimable; 2 exited containers.
 7. Old-estate scripts 571 of 1,364 — retire decisions pending.
