@@ -1,9 +1,8 @@
 <script setup lang="ts">
 /**
- * Media Detail Surface — poster, metadata, overview, play/resume button.
- * Route: /media/:id
+ * Media Detail panel — document opened to the right of the poster catalogue.
  */
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useMediaStore, type MediaItem } from '@/stores/media'
 import UIcon from '@/skills/atoms/UIcon.vue'
@@ -16,16 +15,21 @@ const item = ref<MediaItem | null>(null)
 const loading = ref(true)
 const overview = ref('')
 const genres = ref<string[]>([])
-const streamUrl = ref<string | null>(null)
 
 const API = 'http://localhost:7890'
 
-onMounted(async () => {
-  const id = route.params.id as string
+async function loadItem(id: string) {
+  loading.value = true
+  item.value = null
+  overview.value = ''
+  genres.value = []
   if (!id) {
     loading.value = false
     return
   }
+
+  const local = media.items.find((entry) => entry.id === id) ?? null
+  if (local) item.value = local
 
   try {
     const res = await fetch(`${API}/api/library/media/${encodeURIComponent(id)}`)
@@ -45,160 +49,97 @@ onMounted(async () => {
     }
     overview.value = data.overview || ''
     genres.value = data.genres || []
-    streamUrl.value = data.stream_url || null
   } catch (e) {
     console.warn('Media detail fetch failed:', e)
   } finally {
     loading.value = false
   }
+}
+
+onMounted(() => {
+  loadItem(String(route.params.id || ''))
 })
+
+watch(
+  () => route.params.id,
+  (id) => {
+    loadItem(String(id || ''))
+  },
+)
 
 function play() {
   if (item.value) {
     media.play(item.value)
+    router.push('/now-playing')
   }
 }
 
 function goBack() {
-  router.back()
+  router.push('/media')
 }
 </script>
 
 <template>
-  <div class="surface">
-    <div class="surface__header">
-      <button class="usx-btn usx-btn--ghost" @click="goBack" style="margin-right: var(--usx-spacing-md)">
+  <div class="hn-media-document">
+    <div class="hn-media-document__chrome">
+      <button class="usx-btn usx-btn--secondary" type="button" @click="goBack">
         <UIcon name="arrow_back" />
         Back
       </button>
-      <div>
-        <h1 class="surface__title">{{ item?.title ?? 'Loading...' }}</h1>
-      </div>
+      <h2 class="surface__panel-title">{{ loading ? 'Loading...' : (item?.title ?? 'Title unavailable') }}</h2>
     </div>
 
-    <div class="surface__content">
-      <!-- Loading -->
-      <div v-if="loading" class="usx-flex-center" style="padding: var(--usx-spacing-2xl)">
-        <div style="width: 40px; height: 40px; border: 4px solid var(--usx-color-border); border-top-color: var(--usx-color-primary); border-radius: 50%; animation: spin 0.8s linear infinite"></div>
+    <div v-if="loading" class="usx-flex-center hn-state">
+      <div class="hn-spinner" role="status" aria-label="Loading title"></div>
+    </div>
+
+    <div v-else-if="!item" class="usx-card hn-state">
+      <UIcon name="error" />
+      <p class="hn-muted">Media item not found.</p>
+    </div>
+
+    <div v-else class="hn-detail-layout usx-page usx-page--2col">
+      <div class="hn-detail-poster">
+        <div v-if="item.poster" class="hn-poster-img">
+          <img :src="item.poster" :alt="item.title" />
+        </div>
+        <div v-else class="hn-poster-placeholder">
+          <UIcon name="movie" />
+        </div>
       </div>
 
-      <!-- Not found -->
-      <div v-else-if="!item" class="usx-card" style="text-align: center; padding: var(--usx-spacing-2xl)">
-        <UIcon name="error" />
-        <p style="color: var(--usx-color-on-surface-muted)">Media item not found.</p>
-      </div>
+      <div class="hn-detail-info">
+        <div class="usx-flex-row usx-gap-sm">
+          <span class="usx-badge usx-badge--accent">{{ item.type }}</span>
+          <span v-if="item.year" class="usx-badge">{{ item.year }}</span>
+          <span v-if="item.rating" class="usx-badge">{{ item.rating }}</span>
+        </div>
 
-      <!-- Detail -->
-      <template v-else>
-        <div class="hn-detail-layout">
-          <!-- Poster -->
-          <div class="hn-detail-poster">
-            <div v-if="item.poster" class="hn-poster-img">
-              <img :src="item.poster" :alt="item.title" style="width: 100%; border-radius: var(--usx-radius-lg)" />
-            </div>
-            <div v-else class="hn-poster-placeholder">
-              <UIcon name="movie" />
-            </div>
-          </div>
-
-          <!-- Info -->
-          <div class="hn-detail-info">
-            <!-- Badges -->
-            <div class="usx-flex-row usx-gap-sm" style="margin-bottom: var(--usx-spacing-md)">
-              <span class="usx-badge usx-badge--primary">{{ item.type }}</span>
-              <span v-if="item.year" class="usx-badge">{{ item.year }}</span>
-              <span v-if="item.rating" class="usx-badge usx-badge--warning">{{ item.rating }}</span>
-            </div>
-
-            <!-- Overview -->
-            <div v-if="overview" class="hn-detail-overview usx-prose">
-              <h3 class="hn-detail-section-title">Overview</h3>
-              <p>{{ overview }}</p>
-            </div>
-
-            <!-- Genres -->
-            <div v-if="genres.length" class="hn-detail-genres">
-              <h3 class="hn-detail-section-title">Genres</h3>
-              <div class="usx-flex-row usx-gap-sm">
-                <span v-for="g in genres" :key="g" class="usx-badge usx-badge--outline">{{ g }}</span>
-              </div>
-            </div>
-
-            <!-- Play button -->
-            <button class="usx-btn usx-btn--primary hn-play-btn" @click="play">
-              <UIcon name="play_arrow" />
-              Play
-            </button>
+        <div v-if="overview" class="usx-prose-frame">
+          <div class="usx-prose">
+            <h2>Overview</h2>
+            <p>{{ overview }}</p>
           </div>
         </div>
-      </template>
+        <div v-else class="usx-prose-frame">
+          <div class="usx-prose">
+            <h2>Overview</h2>
+            <p>No overview is available for this title.</p>
+          </div>
+        </div>
+
+        <div v-if="genres.length" class="hn-detail-genres">
+          <h3 class="surface__panel-title">Genres</h3>
+          <div class="usx-flex-row usx-gap-sm">
+            <span v-for="g in genres" :key="g" class="usx-badge">{{ g }}</span>
+          </div>
+        </div>
+
+        <button class="usx-btn usx-btn--primary usx-btn--lg hn-play-btn" type="button" @click="play">
+          <UIcon name="play_arrow" />
+          Play
+        </button>
+      </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.hn-detail-layout {
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  gap: var(--usx-spacing-xl);
-  max-width: 1000px;
-}
-
-@media (max-width: 768px) {
-  .hn-detail-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-.hn-poster-placeholder {
-  width: 100%;
-  aspect-ratio: 2/3;
-  background: var(--usx-color-surface-variant);
-  border-radius: var(--usx-radius-lg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 64px;
-  color: var(--usx-color-on-surface-muted);
-}
-
-.hn-detail-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.hn-detail-overview {
-  margin-bottom: var(--usx-spacing-lg);
-}
-
-.hn-detail-section-title {
-  font-size: var(--usx-font-size-sm);
-  font-weight: var(--usx-font-weight-semibold);
-  color: var(--usx-color-on-surface-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin: 0 0 var(--usx-spacing-xs) 0;
-}
-
-.hn-detail-overview p {
-  font-size: var(--usx-font-size-base);
-  line-height: 1.6;
-  color: var(--usx-color-on-surface);
-  margin: 0;
-}
-
-.hn-detail-genres {
-  margin-bottom: var(--usx-spacing-lg);
-}
-
-.hn-play-btn {
-  margin-top: auto;
-  padding: var(--usx-spacing-md) var(--usx-spacing-xl);
-  font-size: var(--usx-font-size-lg);
-  align-self: flex-start;
-}
-</style>

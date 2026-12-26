@@ -24,6 +24,11 @@ export interface HAEntity {
 
 const API = 'http://localhost:7890'
 
+function materialIcon(icon: unknown) {
+  if (typeof icon !== 'string' || !icon || icon.startsWith('mdi:')) return 'stars'
+  return icon
+}
+
 export const useAutomationStore = defineStore('automation', () => {
   const scenes = ref<HAScene[]>([])
   const entities = ref<HAEntity[]>([])
@@ -35,8 +40,18 @@ export const useAutomationStore = defineStore('automation', () => {
     try {
       const res = await fetch(`${API}/api/ha/status`)
       const data = await res.json()
-      scenes.value = data.scenes || []
-      entities.value = data.entities || []
+      scenes.value = (data.scenes || []).map((scene: Record<string, any>) => ({
+        id: scene.id || scene.entity_id || '',
+        name: scene.name || scene.friendly_name || '',
+        icon: materialIcon(scene.icon || scene.attributes?.icon),
+        active: Boolean(scene.active),
+      }))
+      entities.value = (data.entities || []).map((entity: Record<string, any>) => ({
+        id: entity.id || entity.entity_id || '',
+        name: entity.name || entity.friendly_name || entity.attributes?.friendly_name || '',
+        state: entity.state || 'unknown',
+        type: entity.type || 'switch',
+      }))
       haOnline.value = data.ha_online || false
     } catch (e) {
       console.warn('Automation fetch failed:', e)

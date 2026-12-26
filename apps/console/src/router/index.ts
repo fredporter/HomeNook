@@ -38,7 +38,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/media/:id',
     name: 'media-detail',
-    component: () => import('@/surfaces/MediaDetailSurface.vue'),
+    component: () => import('@/surfaces/MediaBrowserSurface.vue'),
     meta: { title: 'Media Detail', icon: 'movie' },
   },
   {
