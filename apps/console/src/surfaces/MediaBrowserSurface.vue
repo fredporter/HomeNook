@@ -1,20 +1,28 @@
 <script setup lang="ts">
 /**
- * Media Browser Surface — poster wall + category tabs
+ * Media Browser Surface — poster catalogue, then the title document to the right.
+ * Play continues into Now Playing as the named playback flow.
  */
-import { onMounted, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { onMounted, computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useMediaStore, type MediaItem } from '@/stores/media'
+import MediaDetailSurface from '@/surfaces/MediaDetailSurface.vue'
 import UIcon from '@/skills/atoms/UIcon.vue'
 
+const route = useRoute()
 const router = useRouter()
 const media = useMediaStore()
 
-const activeCategory = computed(() => 'all')
+const activeCategory = ref('all')
+const openId = computed(() => {
+  const id = route.params.id
+  return typeof id === 'string' && id.length ? id : ''
+})
 
-function filteredItems(): MediaItem[] {
-  return media.items
-}
+const filteredItems = computed(() => {
+  if (activeCategory.value === 'all') return media.items
+  return media.items.filter((item) => item.type === activeCategory.value)
+})
 
 onMounted(() => {
   media.fetchLibrary()
@@ -26,7 +34,7 @@ function openDetail(item: MediaItem) {
 </script>
 
 <template>
-  <div>
+  <div class="surface">
     <div class="surface__header">
       <h1 class="surface__title">Media Library</h1>
       <p class="surface__description" v-if="media.categories.length">
@@ -37,53 +45,55 @@ function openDetail(item: MediaItem) {
       </p>
     </div>
 
-    <!-- Category Tabs -->
-    <div class="usx-tabs" v-if="media.categories.length">
+    <div class="usx-tabs" v-if="media.categories.length" role="tablist" aria-label="Media categories">
       <button
         v-for="cat in [{ id: 'all', label: 'All' }, ...media.categories]"
         :key="cat.id"
         class="usx-tab"
+        type="button"
+        role="tab"
+        :aria-selected="activeCategory === cat.id"
         :class="{ 'usx-tab--active': activeCategory === cat.id }"
+        @click="activeCategory = cat.id"
       >
         {{ cat.label }}
       </button>
     </div>
 
-    <!-- Loading -->
-    <div v-if="media.loading" class="usx-flex-center" style="padding: var(--usx-spacing-2xl)">
-      <div class="spinner" style="width: 40px; height: 40px; border: 4px solid var(--usx-color-border); border-top-color: var(--usx-color-primary); border-radius: 50%; animation: spin 0.8s linear infinite"></div>
-    </div>
+    <div class="hn-media-flow" :class="{ 'hn-media-flow--open': Boolean(openId) }">
+      <div class="hn-media-catalogue">
+        <div v-if="media.loading" class="usx-flex-center hn-state">
+          <div class="hn-spinner" role="status" aria-label="Loading media"></div>
+        </div>
 
-    <!-- Empty -->
-    <div v-else-if="!filteredItems().length" class="usx-flex-center" style="padding: var(--usx-spacing-2xl); color: var(--usx-color-on-surface-muted)">
-      <div style="text-align: center">
-        <UIcon name="movie" />
-        <p>No media found. Add content to your Jellyfin library.</p>
+        <div v-else-if="!filteredItems.length" class="usx-flex-center hn-state">
+          <div>
+            <UIcon name="movie" />
+            <p>No media found. Add content to your Jellyfin library.</p>
+          </div>
+        </div>
+
+        <div v-else class="hn-poster-wall" :class="{ 'hn-poster-wall--open': Boolean(openId) }">
+          <button
+            v-for="item in filteredItems"
+            :key="item.id"
+            class="hn-poster-card"
+            type="button"
+            :aria-current="item.id === openId ? 'true' : undefined"
+            @click="openDetail(item)"
+          >
+            <div class="hn-poster-card__image">
+              <UIcon :name="item.type === 'movie' ? 'movie' : item.type === 'tv' ? 'tv' : 'music_note'" />
+            </div>
+            <div class="hn-poster-card__meta">
+              <div class="hn-poster-card__title">{{ item.title }}</div>
+              <div class="hn-poster-card__subtitle" v-if="item.year">{{ item.year }} · {{ item.rating ?? 'NR' }}</div>
+            </div>
+          </button>
+        </div>
       </div>
-    </div>
 
-    <!-- Poster Wall -->
-    <div v-else class="hn-poster-wall" style="padding: var(--usx-spacing-lg) 0">
-      <button
-        v-for="item in filteredItems()"
-        :key="item.id"
-        class="hn-poster-card"
-        @click="openDetail(item)"
-      >
-        <div class="hn-poster-card__image">
-          <UIcon :name="item.type === 'movie' ? 'movie' : item.type === 'tv' ? 'tv' : 'music_note'" />
-        </div>
-        <div class="hn-poster-card__meta">
-          <div class="hn-poster-card__title">{{ item.title }}</div>
-          <div class="hn-poster-card__subtitle" v-if="item.year">{{ item.year }} · {{ item.rating ?? 'NR' }}</div>
-        </div>
-      </button>
+      <MediaDetailSurface v-if="openId" />
     </div>
   </div>
 </template>
-
-<style scoped>
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-</style>
