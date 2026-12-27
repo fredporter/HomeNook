@@ -10,4 +10,4 @@ def test_capabilities_shape():
 def test_status_services():
     s = heart.status()
     assert s["service"] == "homenook-heart"
-    assert set(s["services"]) == {"marksmith", "beacon-global-knowledge", "public-webhost"}
+    assert set(s["services"]) == {"marksmith", "beacon-global-knowledge", "public-webhost", "vault-beacon"}
