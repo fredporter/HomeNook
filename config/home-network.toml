@@ -14,35 +14,35 @@ tailnet = "$TAILNET_DOMAIN"
 exposure = "tailnet-only"   # heart /network via Tailscale Serve, loopback bind
 
 [[devices]]
-id = "dell-mint"
+id = "everland"
 name = "Dell-Mint"
 role = "linux-host / home-server-heart"
 owner = "Fred"
 connection = ["wifi", "tailnet"]  # ethernet enp0s31f6 present, down
 lan_ip = "192.168.20.12"
 tailnet_ip = "100.85.215.116"
-dns = "dell-mint.$TAILNET_DOMAIN"
+dns = "everland.$TAILNET_DOMAIN"
 services = ["marksmith:8484/8443", "beacon:8495", "heart:$HEART_PORT", "wordpress-home:8486", "verification:8496", "public-webhost-funnel:10000", "cronova-shadow", "docker", "steam"]
 
 [[devices]]
-id = "freddy-imac"
+id = "agentdigital"
 name = "Freddy iMac"
 role = "apple-host / Apple Intelligence bridge"
 owner = "Fred"
 connection = ["lan", "tailnet"]
 lan_ip = "192.168.20.5"
 tailnet_ip = "100.122.213.45"
-dns = "freddy-imac.$TAILNET_DOMAIN"
+dns = "agentdigital.$TAILNET_DOMAIN"
 services = ["marksmith:8443", "snackbar-bridge:8490", "apple-intelligence-shortcuts", "popcorn-menu"]
 
 [[devices]]
-id = "macbook"
+id = "wonderland"
 name = "MacBook"
 role = "workstation (offline, sync on wake)"
 owner = "Fred"
 connection = ["tailnet"]
 tailnet_ip = "100.125.118.72"
-dns = "macbook.$TAILNET_DOMAIN"
+dns = "wonderland.$TAILNET_DOMAIN"
 services = ["marksmith", "vault-canonical-pending"]
 
 [[devices]]

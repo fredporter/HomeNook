@@ -35,7 +35,7 @@ def test_label_id_resolution():
 
 def test_self_sent_duplicates():
     msgs = normalise([
-        api("1", 9_000_000, ["SENT"], frm="hello@agentdigital.com.au",
+        api("1", 9_000_000, ["SENT"], frm="fredporterpr@gmail.com",
             parts=[att("deck.pdf", 8_000_000)]),
         api("2", 9_000_000, ["INBOX"], date="2024-02-01",
             parts=[att("deck.pdf", 8_000_000)]),

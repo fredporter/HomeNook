@@ -17,7 +17,7 @@ Pipeline (each stage dry-run until Fred taps the tranche):
             bridge, no summary, no cloud fallback. Nuggets are
             markdown frontmatter v2, personal:true, thread ids
             referenced — bodies never copied wholesale.
-3. centralise Google Contacts-first (hello@agentdigital.com.au,
+3. centralise Google Contacts-first (fredporterpr@gmail.com,
             dedupe by email, create/update only, never delete), then
             pull into Vault (Dell ~/Vaults/User canonical): one record
             per contact, views per binder CONTACTS.md, per topic, and
@@ -55,8 +55,8 @@ TOPIC_HINTS = [
     ("aussie-rock-musical", ("aussie rock",)),
     ("agent-digital-blog", ("agent digital blog",)),
 ]
-OWN_ADDRESSES_DEFAULT = ("hello@agentdigital.com.au",)
-BRIDGE_URL_DEFAULT = "https://freddy-imac.tailc7bdeb.ts.net:8490"
+OWN_ADDRESSES_DEFAULT = ("fredporterpr@gmail.com",)
+BRIDGE_URL_DEFAULT = "https://agentdigital.tailc7bdeb.ts.net:8490"
 
 
 def _headers(msg: dict) -> dict:

@@ -1,5 +1,7 @@
 # Google Drive Dedupe + Space Reclaimer — Linux lane
 
+> Account (Fred, 2026-12-24): reclaim uses user Gmail fredporterpr@gmail.com only; hello@agentdigital.com.au removed from this scope. Verified Dell rclone gdrive-dell: 33 objects, 258MiB personal Drive — uDOS zips / My Mac / Archive-dev-feb-15 audited earlier are NOT in this account (they were hello-held); archives paused pending Fred decision on that account. Historical audit figures below remain as measured.
+
 Fred, 2026-12-24: local dedupe reclaimed 3.84GB; run the same on Google
 Drive via the Linux connections. Dell is the Google lane (Option A,
 GOOGLE-DRIVE-MIRROR.md); this is its reclaimer sibling.

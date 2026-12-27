@@ -38,7 +38,7 @@ CATEGORY_LABELS = {"CATEGORY_SOCIAL", "CATEGORY_PROMOTIONS",
 EXCLUDE_LABELS_DEFAULT = {"FST", "BABYSHARK", "PARTNER", "TASKED",
                           "MEDIAPR", "MARKETING"}
 AUDIENCE_LABELS = {"FST": "fst", "BABYSHARK": "baby-shark-live"}
-OWN_ADDRESSES_DEFAULT = ("hello@agentdigital.com.au",)
+OWN_ADDRESSES_DEFAULT = ("fredporterpr@gmail.com",)
 
 
 def _headers(msg: dict) -> dict:

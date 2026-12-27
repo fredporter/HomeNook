@@ -28,7 +28,7 @@ def test_plan_excludes_shared_and_caps():
 
 def test_normalise_api_ownership():
     files = normalise_api([{"id": "1", "name": "n", "size": "123", "md5Checksum": "m",
-                            "owners": [{"emailAddress": "hello@agentdigital.com.au"}]}])
+                            "owners": [{"emailAddress": "fredporterpr@gmail.com"}]}])
     assert files[0]["owned_by_me"] and files[0]["size"] == 123
 
 def test_report_shape():

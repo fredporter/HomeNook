@@ -39,7 +39,7 @@ def normalise_rclone(entries: list[dict]) -> list[dict]:
     return out
 
 
-def normalise_api(files: list[dict], me: str = "hello@agentdigital.com.au") -> list[dict]:
+def normalise_api(files: list[dict], me: str = "fredporterpr@gmail.com") -> list[dict]:
     out = []
     for f in files:
         owners = [o.get("emailAddress") for o in f.get("owners") or []]

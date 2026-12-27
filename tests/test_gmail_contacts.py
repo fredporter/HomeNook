@@ -6,7 +6,7 @@ from uhome_server.gmail_contacts import (
     bridge_summarise)
 
 def api(mid, tid, labels=(), frm="Alice <alice@venue.example>",
-        to="hello@agentdigital.com.au", subject="Grindr season",
+        to="fredporterpr@gmail.com", subject="Grindr season",
         date="2023-01-01", size=1000):
     ts = int(datetime.datetime.fromisoformat(date).replace(
         tzinfo=datetime.timezone.utc).timestamp() * 1000)
@@ -21,7 +21,7 @@ def sample():
     return normalise_meta([
         api("1", "t1", ["FST"]),
         api("2", "t1", ["FST"], date="2023-02-01",
-            frm="hello@agentdigital.com.au",
+            frm="fredporterpr@gmail.com",
             to="Alice <alice@venue.example>"),
         api("3", "t2", [], frm="Bob <bob@school.example>",
             subject="Baby Shark tour dates"),
