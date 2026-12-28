@@ -1,0 +1,11 @@
+{
+  "schema": "udos.ui-hub-card/1",
+  "id": "homenook",
+  "title": "HomeNook",
+  "description": "Home media",
+  "icon": "tv",
+  "kind": "surface",
+  "route": "/homenook",
+  "owner": "HomeNook",
+  "repository": "https://github.com/fredporter/HomeNook"
+}
