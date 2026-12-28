@@ -18,7 +18,7 @@ summarised in daily log feeds."
   `~/Vaults/User/shared/daily-log/YYYY-MM-DD-notifications.md`,
   frontmatter `personal: true` (fail-closed, excluded from published
   editions), counts, urgent first, noise collapsed to one line per
-  sender. Feedmachine record via
+  sender. FeedMachine record via
   `feedmachine/notifications_feed.py` (`daily-log:notifications`).
 - Summary: Apple Intelligence bridge first (iMac Snackbar bridge
   `POST /op/summarise`, token from Linux age secret store),
@@ -38,7 +38,7 @@ silently, no chat reports (`chat_report: false`).
 
 ## Tool
 `src/uhome_server/notifications.py` + `tests/test_notifications.py`;
-Feedmachine `feedmachine/notifications_feed.py` +
+FeedMachine `feedmachine/notifications_feed.py` +
 `tests/test_notifications_feed.py`.
 CLI: `--from-json` metadata export, `--labels-json`, `--date`,
 `--no-bridge`, `--write-log` (default print-only dry-run).

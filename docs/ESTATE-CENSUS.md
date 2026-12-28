@@ -51,7 +51,7 @@ Public: agentdigital.co, agentdigital.com.au (+/travel), udo.guide, udo.space, u
 
 ## Repos + scripts (Dell ~/Code)
 
-Family 11 + CogSocial (local-only) + cronova + Depot. Old estate scripts: uServer 170, uCode1 121, uCode3 109, DevStudio 87, uConnect 69, SonicScrewdriver-old 8, uCode2/4 7 each, Vendor 0. Family: MarkSmith 378, HomeNook 140, uCode 72, Snackbar 41, Feedmachine 33, Sonic-current 31, PublishSmith 28, Groovebox 25, global-knowledge 10, SnackMachine 10, wp-operations 6, CogSocial 4. iMac ~/Code 26 entries, MacBook 21.
+Family 11 + CogSocial (local-only) + cronova + Depot. Old estate scripts: uServer 170, uCode1 121, uCode3 109, DevStudio 87, uConnect 69, SonicScrewdriver-old 8, uCode2/4 7 each, Vendor 0. Family: MarkSmith 378, HomeNook 140, uCode 72, Snackbar 41, FeedMachine 33, Sonic-current 31, PublishSmith 28, Groovebox 25, global-knowledge 10, SnackMachine 10, wp-operations 6, CogSocial 4. iMac ~/Code 26 entries, MacBook 21.
 
 ## Drift / orphans flagged
 

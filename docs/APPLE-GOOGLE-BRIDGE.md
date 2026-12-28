@@ -9,7 +9,7 @@ no real account reads/writes in this scaffold.
 - Snackbar collections/Messages + sync rules (Apple PIM surface, Mac side)
 - iMac Snackbar bridge + AI Shortcuts (tailnet, token, fail-closed)
 - Google Contacts/Tasks/Docs/Drive/Gmail connectors (Muse, 3 accounts)
-- Feedmachine NNTP/relay, rest_api snacks, age secret store on Dell
+- FeedMachine NNTP/relay, rest_api snacks, age secret store on Dell
 - Sync topology: Documents/Shared iCloud Macs, Public Dell publisher
 
 ## Standards / routes assessed

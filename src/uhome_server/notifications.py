@@ -7,7 +7,7 @@ FeedbackLink, Flicket/Promotix, billing/security alerts ride those
 labels), dedupe by sender + subject pattern, classify severity
 (urgent/action/info/noise) and binder/topic, render ONE markdown
 daily-log entry per day (personal: true, fail-closed) plus a
-Feedmachine feed record (feedmachine/notifications_feed.py).
+FeedMachine feed record (feedmachine/notifications_feed.py).
 
 Summary: Apple Intelligence bridge first (iMac Snackbar bridge,
 POST /op/summarise, token from Linux age secret store), fail-closed:
@@ -304,7 +304,7 @@ def clean_plan(groups: list[dict], summarised: bool = True) -> dict:
 
 def feed_record(date: str, summary: str, groups: list[dict],
                 log_path: str) -> dict:
-    """Feedmachine feed record for the daily log entry."""
+    """FeedMachine feed record for the daily log entry."""
     counts = collections.Counter(g["severity"] for g in groups)
     return {
         "id": hashlib.sha256(f"daily-log:notifications:{date}".encode()

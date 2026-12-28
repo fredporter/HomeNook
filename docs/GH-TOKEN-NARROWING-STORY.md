@@ -50,7 +50,7 @@ You should see "New fine-grained personal access token".
 - Select exactly these 13:
 
 ```text
-CogSocial, Feedmachine, global-knowledge, Groovebox, HomeNook,
+CogSocial, FeedMachine, global-knowledge, Groovebox, HomeNook,
 MarkSmith, OllamaAddon, PublishSmith, Snackbar, SnackMachine,
 SonicScrewdriver, uCode, wp-operations
 ```
