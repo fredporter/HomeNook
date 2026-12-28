@@ -13,7 +13,7 @@ deployment guidance, and tests live in this repository. See the
 - [Canonical revival plan](docs/REVIVAL-PLAN-2026-09.md)
 - [Evidence, retained work and backlog disposition](docs/REVIVAL-ASSESSMENT-2026-09.md)
 - [First revival sprint, following Sonic](docs/SPRINT-01-REVIVAL-2026-09.md)
-- [Historical README](docs/HISTORICAL-README-PRE-REVIVAL-2026-09.md)
+- [Historical README](docs/developer-notes/HISTORICAL-README-PRE-REVIVAL-2026-09.md)
 
 Older setup guides and release claims describe previous attempts. Use the
 revival plan for current scope; a tested installation guide is a sprint exit
@@ -53,4 +53,19 @@ Dell host note: the media vault is `~/Vaults/User` (UnionFS retired);
 the dedupe archive is `~/Vaults/User/shared/dedupe-archive`
 (3.84GB reclaimed, 2026-12-24).
 
-Implementation entry point: [Gemini handover](docs/GEMINI-HANDOVER.md).
+Implementation entry point: [Gemini handover](docs/developer-notes/GEMINI-HANDOVER.md).
+
+## Vision (2026-12-28)
+
+HomeNook is a product: the living-room home server and console, kept and developed as its own thing.
+
+Part of the Swiss-army library: Skills, Snacks and markdown (memory) that
+users arrange their way; break-off modules that just work standalone,
+including cut-down installs on older machines; offline-first with the
+user and home network at the centre; Sonic Screwdriver for Terminal
+ops, CmMint for Desktop, Macs first-class; Depot-pinned third-party
+software so outsourced pieces are no maintenance; rid proprietary where
+a lean open replacement does the job. Canonical statement:
+`~/Code/MarkSmith/docs/VISION.md` (github.com/fredporter/MarkSmith,
+`docs/VISION.md`). Developer notes live in `docs/developer-notes/`,
+separated from general docs and specs — see the docs index.

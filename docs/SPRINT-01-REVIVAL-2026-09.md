@@ -34,7 +34,7 @@ unmet gates. Start DVR, advanced streaming and appliance recipes afterward.
 
 ## Implementation handover — 12 September 2026
 
-Pre-work is consolidated in [Gemini handover](GEMINI-HANDOVER.md).
+Pre-work is consolidated in [Gemini handover](developer-notes/GEMINI-HANDOVER.md).
 Planning is complete; runtime implementation and real-provider qualification
 remain open. Follow the handover for current entry points and acceptance gates.
 

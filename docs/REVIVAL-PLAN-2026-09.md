@@ -149,7 +149,7 @@ compatibility matrix; no synchronized version numbers or lockstep releases.
 - [Sprint and acceptance](SPRINT-01-REVIVAL-2026-09.md)
 - [HA separation and upstream intake](../../udos-home-assistant/README.md)
 - [Pre-edit source inventory](REVIVAL-SOURCE-INVENTORY-2026-09.json)
-- [Sonic revival](../../SonicScrewdriver/docs/REVIVAL-PLAN-2026-09.md)
+- [Sonic revival](../../SonicScrewdriver/docs/developer-notes/REVIVAL-PLAN-2026-09.md)
 
 ## Planning handoff — 11 September 2026
 
@@ -162,6 +162,6 @@ unresolved product scope. Runtime extraction has not begun in this repository.
 
 ## Implementation handover — 12 September 2026
 
-Pre-work is consolidated in [Gemini handover](GEMINI-HANDOVER.md).
+Pre-work is consolidated in [Gemini handover](developer-notes/GEMINI-HANDOVER.md).
 Planning is complete; runtime implementation and real-provider qualification
 remain open. Follow the handover for current entry points and acceptance gates.
