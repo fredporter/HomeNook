@@ -81,3 +81,8 @@ archives stay on everland (Drive copy trashed, --drive off by default);
 Macs read nuggets via tunnel/MarkSmith only. Compost monitor:
 `compost_monitor` per-binder space/compress/WIP report in
 shared/reports/, destroy select per binder keeps WIP.
+
+Compost rules: archives named <binder>--<datetime>--v<N>--<hash8>.tar.gz;
+hash duplicates keep one reference, duplicates to Trash; per binder+kind
+keep session latest + one previous only, older to Trash; text diff of
+manifests beside latest as .diff.txt. `compost_rules --apply`, receipted.
