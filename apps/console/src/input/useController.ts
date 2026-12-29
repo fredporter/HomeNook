@@ -1,11 +1,11 @@
 /**
- * Controller-first input composable — Web Gamepad API + keyboard dpad emulation + Snackbar bridge.
+ * Controller-first input composable — Web Gamepad API + keyboard dpad emulation + SnackMachine bridge.
  * Provides spatial focus navigation for 10-foot console surfaces.
  *
  * Arrow keys / dpad move focus between focusable elements within a surface.
  * A/Enter = activate (click), B/Escape = back, X = info, Y = menu.
  *
- * Snackbar bridge (optional): connects to uCore Snackbar at ws://localhost:8484/controller
+ * SnackMachine bridge (optional): connects to uCore SnackMachine at ws://localhost:8484/controller
  * for OS-level gamepad events when available. Falls back gracefully to keyboard-only nav.
  */
 import { ref, onMounted, onUnmounted, type Ref } from 'vue'
@@ -57,7 +57,7 @@ export function useController() {
     }
   }
 
-  // ── Snackbar controller bridge (uCore) ──────────────────────
+  // ── SnackMachine controller bridge (uCore) ──────────────────────
 
   function connectSnackbar() {
     try {
@@ -79,10 +79,10 @@ export function useController() {
         gamepadActive.value = false
       }
       snackbarWs.onerror = () => {
-        // Snackbar not available — fall back to keyboard
+        // SnackMachine not available — fall back to keyboard
       }
     } catch {
-      // WebSocket not supported or Snackbar not running
+      // WebSocket not supported or SnackMachine not running
     }
   }
 

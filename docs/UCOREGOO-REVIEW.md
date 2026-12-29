@@ -8,16 +8,16 @@ local Drive/Vault record boundary. Simulated without key: Gemini, Gems,
 grounded search, Imagen, Notebook. OAuth delegated to Connections/Secret Store.
 
 ## Current Dell state (verified 2026-12-24)
-- Chrome 159 + Muse extension, Firefox 162 (FeedMachine newsgroups)
+- Chrome 159 + Muse extension, Firefox 162 (FeedMaster newsgroups)
 - rclone 1.60 installed (no remote configured in this review)
 - Thunderbird NOT installed; no google-drive-ocamlfuse/insync
 - Gmail/Calendar/Drive/Docs already connected via Muse connectors (3 accounts)
-- FeedMachine NNTP parser live; Snackbar age store for secrets; heart/sync
+- FeedMaster NNTP parser live; SnackMachine age store for secrets; heart/sync
   topology: Documents/Shared iCloud Macs canonical, Public Dell publisher
 
 ## What still fits
 - Editor links + capability contract (state/reason/remedy) — perfect MarkSmith surface
-- No-credential plugin, secrets in Snackbar store, fail-closed simulated mode
+- No-credential plugin, secrets in SnackMachine store, fail-closed simulated mode
 - DreamBeans snapshot briefing fits Cronova/Wizard reports
 - Drive boundary records fit dedupe-archive reference stubs
 
@@ -32,7 +32,7 @@ publishing. Never both clouds syncing same tree (conflict/duplicate factory).
 2. Docs web apps: MarkSmith editor_links surface opens Docs/Sheets in Chrome
    app window; markdown remains source of truth, Docs is editing view/export.
 3. Thunderbird: install from Mint repo, profile for Gmail IMAP (app password
-   in age store) + NNTP newsgroups feeding FeedMachine parser; local-first
+   in age store) + NNTP newsgroups feeding FeedMaster parser; local-first
    mail cache, cloud Gmail remains label/fallback per standing rule.
 4. Gmail: connector for Agent Digital tagging/reporting; Thunderbird for
    Fred's local reading on Dell. No draft automation change.

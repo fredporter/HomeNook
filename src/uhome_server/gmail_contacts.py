@@ -10,7 +10,7 @@ Pipeline (each stage dry-run until Fred taps the tranche):
             first/last, counts, bytes. Metadata first; bodies are
             never needed for mapping.
 2. summarise per contact/topic via Apple Intelligence on the iMac
-            Snackbar bridge (POST /op/summarise, tailnet Serve 8490,
+            SnackMachine bridge (POST /op/summarise, tailnet Serve 8490,
             bearer from Secret Store namespace
             snackbar/snackbar/bridge/token, injected as
             SNACKBAR_BRIDGE_TOKEN by the caller). Fail-closed: no
@@ -298,7 +298,7 @@ def summary_nugget(record: dict, threads: list[dict],
 
 def bridge_summarise(text: str, url: str = BRIDGE_URL_DEFAULT,
                      token: str | None = None, timeout: int = 60) -> str:
-    """Apple Intelligence via iMac Snackbar bridge. Fail-closed."""
+    """Apple Intelligence via iMac SnackMachine bridge. Fail-closed."""
     token = token if token is not None else os.environ.get(
         "SNACKBAR_BRIDGE_TOKEN", "")
     if not token:

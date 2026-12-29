@@ -51,13 +51,13 @@ Public: agentdigital.co, agentdigital.com.au (+/travel), udo.guide, udo.space, u
 
 ## Repos + scripts (Dell ~/Code)
 
-Family 11 + CogSocial (local-only) + cronova + Depot. Old estate scripts: uServer 170, uCode1 121, uCode3 109, DevStudio 87, uConnect 69, SonicScrewdriver-old 8, uCode2/4 7 each, Vendor 0. Family: MarkSmith 378, HomeNook 140, uCode 72, Snackbar 41, FeedMachine 33, Sonic-current 31, PublishSmith 28, Groovebox 25, global-knowledge 10, SnackMachine 10, wp-operations 6, CogSocial 4. iMac ~/Code 26 entries, MacBook 21.
+Family 11 + CogSocial (local-only) + cronova + Depot. Old estate scripts: uServer 170, uCode1 121, uCode3 109, DevStudio 87, uConnect 69, SonicScrewdriver-old 8, uCode2/4 7 each, Vendor 0. Family: MarkSmith 378, HomeNook 140, uCode 72, SnackMachine 41, FeedMaster 33, Sonic-current 31, PublishSmith 28, Groovebox 25, global-knowledge 10, SnackMachine 10, wp-operations 6, CogSocial 4. iMac ~/Code 26 entries, MacBook 21.
 
 ## Drift / orphans flagged
 
 1. loki restart loop; traefik unhealthy holding 80/443.
 2. Docker API *:2375, samba, 30001-5 all-interfaces — hardening queue.
-3. secret-server container exited but service running — two generations; Snackbar store canonical.
+3. secret-server container exited but service running — two generations; SnackMachine store canonical.
 4. ~~Stale freds-imac Serve 8443~~ — cleaned 2026-12-25, freddy-imac 8443/8490 only.
 5. MacBook 10 legacy LaunchAgents vs iMac 4 — align or retire.
 6. Image duplicates ~1.5GB reclaimable; 2 exited containers.

@@ -6,10 +6,10 @@ Dell Google), Mint normalises in the middle. Seed is dry-run only;
 no real account reads/writes in this scaffold.
 
 ## Existing pieces
-- Snackbar collections/Messages + sync rules (Apple PIM surface, Mac side)
-- iMac Snackbar bridge + AI Shortcuts (tailnet, token, fail-closed)
+- SnackMachine collections/Messages + sync rules (Apple PIM surface, Mac side)
+- iMac SnackMachine bridge + AI Shortcuts (tailnet, token, fail-closed)
 - Google Contacts/Tasks/Docs/Drive/Gmail connectors (Muse, 3 accounts)
-- FeedMachine NNTP/relay, rest_api snacks, age secret store on Dell
+- FeedMaster NNTP/relay, rest_api snacks, age secret store on Dell
 - Sync topology: Documents/Shared iCloud Macs, Public Dell publisher
 
 ## Standards / routes assessed
@@ -36,7 +36,7 @@ no real account reads/writes in this scaffold.
 ## Safety contract
 Dry-run default; personal:true/CATEGORIES:personal skipped fail-closed;
 conflict keep-both (never overwrite either side); receipt per plan;
-credentials only via Snackbar Secret Store references; real lane enable
+credentials only via SnackMachine Secret Store references; real lane enable
 needs Fred per-lane tap (contacts, reminders, docs separately), pilot
 one small list/folder first, verify counts both sides, rollback = stop
 lane (no deletes either side by bridge).

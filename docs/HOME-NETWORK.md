@@ -15,7 +15,7 @@ Privacy: **tailnet/LAN only**, read-only inventory, no port scanning.
 | Device | Role | How | Services |
 |---|---|---|---|
 | dell-mint | Linux host / home-server heart | WiFi 192.168.20.12 + tailnet 100.85.215.116 (ethernet present, down) | MarkSmith, Beacon, heart, WordPress-home, verification, Cronova, Docker, Steam |
-| freddy-imac | Apple host | LAN 192.168.20.5 + tailnet 100.122.213.45 | MarkSmith, Snackbar bridge :8490, Apple Intelligence |
+| freddy-imac | Apple host | LAN 192.168.20.5 + tailnet 100.122.213.45 | MarkSmith, SnackMachine bridge :8490, Apple Intelligence |
 | macbook | Workstation, offline | tailnet 100.125.118.72 | sync on wake |
 | muse | Agent Digital | tailnet 100.70.51.76 | SSH to hosts, late shift |
 | gateway | Router/DHCP/WiFi | LAN 192.168.20.1 | DHCP, DNS, WiFi AP |

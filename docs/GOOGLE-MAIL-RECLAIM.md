@@ -55,7 +55,7 @@ Tool: `src/uhome_server/gmail_contacts.py` + tests, plan/render only.
 1. Map: threads -> participants, org/domain, labels, binder/topic
    (label first, subject hint second, general), first/last, counts,
    bytes. Metadata first.
-2. Summarise per contact/topic via Apple Intelligence iMac Snackbar
+2. Summarise per contact/topic via Apple Intelligence iMac SnackMachine
    bridge (`POST /op/summarise`, Serve 8490, bearer injected from
    Secret Store). Fail-closed, no cloud fallback. Nuggets markdown
    frontmatter v2 `personal: true`, thread ids referenced, bodies

@@ -15,7 +15,7 @@ host needs.
 Git push/pull is unaffected either way: every family remote is SSH
 (`git@github.com:fredporter/…`), so the token only serves `gh` API work
 (PRs, issues, repo lookups). The fix is a fine-grained personal access
-token scoped to the family repositories only, stored in the Snackbar
+token scoped to the family repositories only, stored in the SnackMachine
 Secret Store (Linux age store on Dell), then revoking the old token.
 
 Rules that hold for every step:
@@ -50,8 +50,8 @@ You should see "New fine-grained personal access token".
 - Select exactly these 13:
 
 ```text
-CogSocial, FeedMachine, global-knowledge, Groovebox, HomeNook,
-MarkSmith, OllamaAddon, PublishSmith, Snackbar, SnackMachine,
+CogSocial, FeedMaster, global-knowledge, Groovebox, HomeNook,
+MarkSmith, OllamaAddon, PublishSmith, SnackMachine, SnackMachine,
 SonicScrewdriver, uCode, wp-operations
 ```
 
@@ -80,7 +80,7 @@ admin power in a fine-grained token scoped this way; that is the point.
 
 Tap **Generate token**. GitHub shows the token once.
 
-Store it straight into the Snackbar Secret Store as
+Store it straight into the SnackMachine Secret Store as
 `snackbar://github/dell-mint/fine-grained-pat` (Linux age store,
 `~/.config/snackbar/`, decrypted in memory at call time — same pattern
 as the bridge and WordPress entries). Use the Setup Story secret-entry

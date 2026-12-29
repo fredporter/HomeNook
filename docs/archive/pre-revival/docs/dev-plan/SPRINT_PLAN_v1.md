@@ -14,7 +14,7 @@
 | 1 | API Alignment | 9 tasks — Jellyfin client, HA bridge, playback, settings, CORS |
 | 2 | Media Detail + TV Guide + Persistence | 5 tasks — MediaDetailSurface, EPG, SQLite state |
 | 3 | Controller Nav + Installer | 4 tasks — spatial 2D dpad, Cinnamon desktop integration |
-| 4 | API Hardening + Locale + uCore | 8 tasks — validation, rate limiting, locale, Snackbar bindings |
+| 4 | API Hardening + Locale + uCore | 8 tasks — validation, rate limiting, locale, SnackMachine bindings |
 
 **Total: 35 sprint tasks + 2 dev integration tasks = 37 done**
 

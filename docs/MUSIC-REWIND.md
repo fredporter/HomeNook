@@ -41,5 +41,5 @@ branding, logos, VJ interstitials or trade dress on any surface.
 
 ## Boundaries
 
-Feeds belong to FeedMachine (it may poll channel sources later); playback
+Feeds belong to FeedMaster (it may poll channel sources later); playback
 and sessions belong to HomeNook. Upstream remains source of truth.

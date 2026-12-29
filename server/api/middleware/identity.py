@@ -26,7 +26,7 @@ def get_identity_context() -> dict:
     """Get identity context for request processing.
 
     Returns identity data without requiring initialization.
-    Returns empty context if Snackbar is unreachable.
+    Returns empty context if SnackMachine is unreachable.
     """
     try:
         identity = get_identity()

@@ -1,11 +1,11 @@
 """Apple <-> Google bridge seed: dry-run transforms only, no account I/O.
 
 Mint Server as missing link: Apple contacts/reminders/docs (via iMac
-Snackbar bridge/Shortcuts or iCloud CalDAV/CardDAV export) normalised to
+SnackMachine bridge/Shortcuts or iCloud CalDAV/CardDAV export) normalised to
 open shapes (vCard, ICS/VTODO, markdown) on Dell, then mapped to Google
 People / Tasks / Drive shapes. Conflict keep-both, personal fail-closed,
 receipt per plan. Real writes need Fred per-lane approval + credentials
-in Snackbar Secret Store (snackbar:// references only).
+in SnackMachine Secret Store (snackbar:// references only).
 """
 from __future__ import annotations
 import hashlib, json, re

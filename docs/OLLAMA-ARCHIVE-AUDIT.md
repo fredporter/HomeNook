@@ -19,7 +19,7 @@ routing is drift unless it clearly serves the assistive lane.
 
 - **OllamaAddon** (current repo): iMac-only Ollama, loopback
   127.0.0.1:11434, never exposed; Dell/MacBook call through the
-  authenticated Snackbar bridge (tailnet Serve :8490,
+  authenticated SnackMachine bridge (tailnet Serve :8490,
   `/ollama/{status,generate,embed}`), MCP tools
   `ollama_status/generate/embed`, fail-closed, no cloud fallback.
   Apple Intelligence first via the same bridge.
@@ -110,7 +110,7 @@ to one general model per Fred's rule.
   Verdict: **RETIRE runtime.** Superseded three times over:
   MarkSmith `provider_router.py` (LiteLLM, secret-store keys,
   Ollama gated), `model-policy.json` (capability → tier policy,
-  Apple Intelligence first), Snackbar bridge (authenticated,
+  Apple Intelligence first), SnackMachine bridge (authenticated,
   tailnet-only, fail-closed). Reviving hivemind would reintroduce
   `.env` secrets and a second router — pure drift.
 - Research: `DevStudio/docs/research/hivemind-duplicate-work-

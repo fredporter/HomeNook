@@ -46,7 +46,7 @@ Linux Mint Cinnamon
 │         ▼                       ▼                           │
 │  Jellyfin :8096          Home Assistant :8123               │
 │                                                     │
-│  uCore Snackbar :8484 (optional)                      │
+│  uCore SnackMachine :8484 (optional)                      │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -59,7 +59,7 @@ Linux Mint Cinnamon
 | Console (prod) | 8080 (nginx) | Yes |
 | Jellyfin | 8096 | For media only |
 | Home Assistant | 8123 | For automation only |
-| uCore Snackbar | 8484 | Optional |
+| uCore SnackMachine | 8484 | Optional |
 
 ### Technology stack
 
@@ -127,8 +127,8 @@ CORS: all origins allowed. POST endpoints accept `Content-Type: application/json
 | GET | `/api/health` | `{ status: "ok", version: "1.0.0", uptime: ... }` |
 | GET | `/api/identity` | `{ initialized: bool, user_id: string\|null }` |
 
-Identity proxies to uCore Snackbar if available; returns `initialized: false`
-when Snackbar is absent.
+Identity proxies to uCore SnackMachine if available; returns `initialized: false`
+when SnackMachine is absent.
 
 ### 4.2 Media Library
 

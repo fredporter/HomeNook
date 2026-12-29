@@ -1,4 +1,4 @@
-"""Identity handler — proxies to Snackbar /v1/identity."""
+"""Identity handler — proxies to SnackMachine /v1/identity."""
 
 import json
 import urllib.request
@@ -9,7 +9,7 @@ SNACKBAR_IDENTITY_URL = "http://localhost:8484/v1/identity"
 
 
 def get_identity() -> dict:
-    """Fetch identity from Snackbar.
+    """Fetch identity from SnackMachine.
 
     Returns:
         dict with user_id, codeword, install_id, session_id,
@@ -25,7 +25,7 @@ def get_identity() -> dict:
             return json.loads(resp.read().decode("utf-8"))
     except Exception as e:
         return {
-            "error": f"Snackbar unreachable: {e}",
+            "error": f"SnackMachine unreachable: {e}",
             "user_id": None,
             "codeword": None,
             "install_id": None,

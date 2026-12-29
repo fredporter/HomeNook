@@ -100,7 +100,7 @@ export default function App() {
         </Routes>
       </main>
 
-      {/* ─── Snackbar ─────────────────────────────────────────── */}
+      {/* ─── SnackMachine ─────────────────────────────────────────── */}
       {snackbar && (
         <div className="hn-snackbar">
           <span>{snackbar.message}</span>

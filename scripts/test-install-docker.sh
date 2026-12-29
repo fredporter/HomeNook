@@ -2,12 +2,12 @@
 # ============================================================================
 # HomeNook Docker-based Install Test — Linux Mint 22
 # ============================================================================
-# Uses uCore's Docker infrastructure (via Snackbar :8484) or direct Docker
+# Uses uCore's Docker infrastructure (via SnackMachine :8484) or direct Docker
 # to spin up a Mint 22 container and run the full install/uninstall cycle.
 #
 # Prerequisites:
 #   - Docker installed and running
-#   - uCore Snackbar running (optional, for uCore-managed containers)
+#   - uCore SnackMachine running (optional, for uCore-managed containers)
 #
 # Usage:
 #   bash scripts/test-install-docker.sh

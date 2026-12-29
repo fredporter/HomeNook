@@ -69,10 +69,10 @@ rights/ToS postures — see cautions.
   launcher that starts a channel session and plays it full-screen
   (mpv or browser embed), controller back = end session. That is exactly
   the session controller's room/device model.
-- FeedMachine fit: channel/playlist definitions as feeds — OBF sheets are
-  Markdown, so a sheet is a binder doc; FeedMachine can poll channel
+- FeedMaster fit: channel/playlist definitions as feeds — OBF sheets are
+  Markdown, so a sheet is a binder doc; FeedMaster can poll channel
   sources (new uploads/streams) and emit FeedItems. Feeds belong to
-  FeedMachine; playback/sessions belong to HomeNook.
+  FeedMaster; playback/sessions belong to HomeNook.
 - CogSocial fit: portable snack packaging of a channel definition
   (config-sheet.toml, drafts-only) — a shareable "channel card", not a
   player. Low priority.
@@ -102,7 +102,7 @@ Revive as a HomeNook lean-back channel feature, port nothing from archive
 1. Rename display/branding to neutral ("Music Rewind"); keep
    `channel.rewind.mtv` id internal or migrate to `channel.rewind.music`.
 2. Make registry data-driven: channel definitions as Markdown/OBF sheets
-   in the vault (sync-never-duplicate), parsed by HomeNook; FeedMachine
+   in the vault (sync-never-duplicate), parsed by HomeNook; FeedMaster
    polls sources for schedule/new-item FeedItems.
 3. Playback: embed-first (official streams) in launcher/browser; mpv
    only for local/owned media. Drop the ad-free flag for embeds.
