@@ -60,3 +60,17 @@ tasks/binders appear on all machines in Workflow.
 Per-user vaults split at the same seams: `Documents/Vault` becomes
 per-user root, Drive mirror per user, Public stays publisher-canonical.
 Nothing in this topology needs rework, only roots multiply.
+
+## Stripped transport + compost (Fred, 2026-12-29)
+
+Full Binder ~1.5G vs stripped nuggets+papertrail ~1.24M (archive 373K):
+transport/backup is stripped only. `stripped_binder.py` builds per-binder
+tar.gz (nuggets, operating md, _workflow, MANIFEST sha256), everland
+`shared/backups/stripped-binders/`, mirrored Drive `Shared/stripped-binders`,
+restore-proof verified. Originals reattach by UID+sha256 from home copies.
+
+Nuggets are temporary in binders. `nugget_compost.py` retention sweep:
+only finalised/published or >90d non-draft nuggets move to Linux compost
+`shared/compost/<binder>/` tar.gz + UID manifest, stub left in place.
+Drift guard: manifest verify + restore proof before stubbing; mismatch
+aborts. First sweep 2026-12-29: 0 swept, 53 draft kept.
