@@ -1,0 +1,10 @@
+[Unit]
+Description=One-user home sync (Macs iCloud, everland Google handler, Public publisher)
+After=network-online.target
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Code/HomeNook
+Environment=PYTHONPATH=%h/Code/HomeNook/src
+ExecStart=%h/Code/MarkSmith/backend/.venv/bin/python -m uhome_server.one_user_sync --apply
+Nice=19
+IOSchedulingClass=idle

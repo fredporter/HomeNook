@@ -18,5 +18,5 @@ def test_personal_fail_closed():
 
 def test_status_shape():
     s = sync_status()
-    assert s["source_of_truth"]["public"] == "dell-mint"
+    assert s["source_of_truth"]["public"] == "everland"
     assert set(s["roots"]) == {"documents", "shared", "public"}

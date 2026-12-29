@@ -4,7 +4,7 @@
 # $UPPER_SNAKE standard; secrets only as snackbar:// references, never literals.
 [variables]
 DRIVE_REMOTE = "gdrive-dell"
-DRIVE_ROOT = "uDOS-Dell-Mirror"
+DRIVE_ROOT = ""  # Fred 2026-12-29: My Drive/Vault + My Drive/Shared
 DOCUMENTS_ROOT = "$HOME/Documents"
 SHARED_ROOT = "$HOME/Documents/Shared"
 RECEIPTS_ROOT = "$HOME/Vaults/User/shared/receipts"
@@ -20,7 +20,7 @@ delete_policy = "never-auto"   # no --delete; deletions are Fred-approved only
 personal_policy = "fail-closed" # Personal/, private/, personal:true excluded
 auth = "fred-browser-oauth"    # credentials never handled by agent
 token_ref = "snackbar://snackbar/google-drive/rclone-token"
-timer_enabled = false          # systemd timer installed disabled until auth proven
+timer_enabled = true  # one-user-sync.timer hourly, auth proven 2026-12-24          # systemd timer installed disabled until auth proven
 
 [[roots]]
 id = "documents"
