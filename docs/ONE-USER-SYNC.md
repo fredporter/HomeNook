@@ -74,3 +74,10 @@ only finalised/published or >90d non-draft nuggets move to Linux compost
 `shared/compost/<binder>/` tar.gz + UID manifest, stub left in place.
 Drift guard: manifest verify + restore proof before stubbing; mismatch
 aborts. First sweep 2026-12-29: 0 swept, 53 draft kept.
+
+Nuggets local-tunnel-only (Fred, 2026-12-29): no Drive, no iCloud.
+`nuggets/` excluded from Drive mirror and Mac rsync legs; stripped
+archives stay on everland (Drive copy trashed, --drive off by default);
+Macs read nuggets via tunnel/MarkSmith only. Compost monitor:
+`compost_monitor` per-binder space/compress/WIP report in
+shared/reports/, destroy select per binder keeps WIP.

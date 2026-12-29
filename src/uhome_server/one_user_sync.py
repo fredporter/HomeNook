@@ -22,7 +22,7 @@ ROOTS = [("Vault", HOME / "Documents/Vault"), ("Shared", HOME / "Documents/Share
 PUBLIC = HOME / "Public"
 RECEIPTS = HOME / "Vaults/User/shared/receipts"
 EXCLUDES = ["Personal/**", "private/**", "**/personal/**", ".git/**", ".DS_Store",
-            "**/_originals/**", "**/_archive/**", "**/_imports/**"]  # originals never Drive
+            "**/_originals/**", "**/_archive/**", "**/_imports/**", "**/nuggets/**"]  # originals+nuggets never Drive
 
 
 def run_cmd(cmd: list[str]) -> dict:
@@ -39,7 +39,7 @@ def peer_reachable(peer: str) -> bool:
 
 
 def rsync_leg(src: str, dst: str, dry: bool) -> dict:
-    cmd = ["rsync", "-au", "--exclude", ".DS_Store", "--exclude", ".git/"]
+    cmd = ["rsync", "-au", "--exclude", ".DS_Store", "--exclude", ".git/", "--exclude", "nuggets/"]  # nuggets local-tunnel-only, never iCloud Macs
     if dry:
         cmd.append("--dry-run")
     cmd += [src, dst]

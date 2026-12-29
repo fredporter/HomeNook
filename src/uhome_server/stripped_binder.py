@@ -79,7 +79,7 @@ def verify(archive: pathlib.Path) -> bool:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
-    ap.add_argument("--no-drive", action="store_true")
+    ap.add_argument("--drive", action="store_true", help="OFF by default: nuggets local-only, no cloud")
     a = ap.parse_args(argv)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     binders = sorted(p for p in BINDER_ROOT.iterdir() if p.is_dir())
@@ -96,7 +96,7 @@ def main(argv=None) -> int:
         receipt["built"] = built
         receipt["restore_proof"] = all(verify(dest_dir / x["archive"]) for x in built)
         receipt["archive_total_bytes"] = sum(x["bytes"] for x in built)
-        if not a.no_drive:
+        if a.drive:
             proc = subprocess.run(
                 ["rclone", "copy", str(dest_dir),
                  f"gdrive-dell:Shared/stripped-binders/{stamp}", "--checksum"],
