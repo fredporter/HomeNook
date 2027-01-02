@@ -87,6 +87,15 @@ function goBack() {
         Back
       </button>
       <h2 class="surface__panel-title">{{ loading ? 'Loading...' : (item?.title ?? 'Title unavailable') }}</h2>
+      <button
+        v-if="item && !loading"
+        class="usx-btn usx-btn--primary hn-play-btn"
+        type="button"
+        @click="play"
+      >
+        <UIcon name="play_arrow" />
+        Play
+      </button>
     </div>
 
     <div v-if="loading" class="usx-flex-center hn-state">
@@ -135,10 +144,6 @@ function goBack() {
           </div>
         </div>
 
-        <button class="usx-btn usx-btn--primary usx-btn--lg hn-play-btn" type="button" @click="play">
-          <UIcon name="play_arrow" />
-          Play
-        </button>
       </div>
     </div>
   </div>

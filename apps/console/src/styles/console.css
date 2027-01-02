@@ -2,11 +2,23 @@
    Token-only layout that replaces inline styles. Display rule restores
    the shared type scale after the ten-foot profile. */
 
+/* The ten-foot profile and console-grid raise the type scale. The display
+   rule keeps one standardised size, so restore the shared token scale here.
+   A repeated stylesheet import is dropped by the bundler, so the restore
+   has to live in this sheet. */
 html[data-display="ten-foot"] {
   font-size: 100%;
   --usx-prose-width: 72ch;
   --usx-touch-min: 48px;
   --usx-touch-min-sm: 40px;
+  --usx-font-size-xs: 0.75rem;
+  --usx-font-size-sm: 0.875rem;
+  --usx-font-size-base: 1rem;
+  --usx-font-size-lg: 1.125rem;
+  --usx-font-size-xl: 1.25rem;
+  --usx-font-size-2xl: 1.5rem;
+  --usx-font-size-3xl: 2rem;
+  --usx-topbar-height: var(--usx-control-height);
 }
 
 #app {
@@ -173,6 +185,7 @@ body {
 .hn-media-catalogue,
 .hn-media-document {
   min-inline-size: 0;
+  min-block-size: 0;
   overflow: auto;
 }
 
@@ -187,10 +200,43 @@ body {
   display: flex;
   align-items: center;
   gap: var(--usx-spacing-md);
+  flex-shrink: 0;
+}
+
+.hn-media-document__chrome .surface__panel-title {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Poster cards are buttons. The shared button padding and inline flex
+   shrink the art, so the card owns its own box. */
+.hn-poster-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  inline-size: 100%;
+  padding: 0;
+  min-block-size: 0;
+  text-align: start;
+  font-weight: var(--usx-font-weight-medium);
+}
+
+.hn-poster-card__image {
+  inline-size: 100%;
 }
 
 .hn-poster-card[aria-current="true"] {
   border-color: var(--usx-color-primary);
+}
+
+.hn-media-surface .surface__header {
+  padding-block: var(--usx-spacing-sm);
+}
+
+.hn-media-surface .hn-media-flow {
+  flex: 1;
+  min-block-size: 0;
 }
 
 .hn-detail-layout {
@@ -416,14 +462,27 @@ body {
   }
 }
 
-/* 4:3 and tighter: one page, 1 to 3 columns by width. */
+/* 4:3 and tighter: one page, 1 to 3 columns by width.
+   The existing 16:9 letterbox leaves too little height for a titled
+   poster row, so the collapsed page uses the viewport. Wide orientation
+   stays recorded as 9:16; the live wide stage stays the 16:9 letterbox. */
 @media (max-aspect-ratio: 4/3) {
+  html[data-display="ten-foot"] .hn-stage {
+    inline-size: 100%;
+    block-size: 100dvh;
+    aspect-ratio: auto;
+  }
+
   .hn-poster-wall,
   .hn-launcher,
   .usx-page--4col,
   .usx-page--3col {
     --usx-page-cols: 3;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hn-media-catalogue .hn-poster-card__image {
+    aspect-ratio: 1 / 1;
   }
 
   .hn-media-flow--open .hn-media-catalogue {

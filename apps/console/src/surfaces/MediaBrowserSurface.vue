@@ -34,7 +34,7 @@ function openDetail(item: MediaItem) {
 </script>
 
 <template>
-  <div class="surface">
+  <div class="surface hn-media-surface">
     <div class="surface__header">
       <h1 class="surface__title">Media Library</h1>
       <p class="surface__description" v-if="media.categories.length">
