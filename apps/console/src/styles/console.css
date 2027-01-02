@@ -1,0 +1,669 @@
+/* HomeNook console recipe sheet.
+   Token-only layout that replaces inline styles. Display rule restores
+   the shared type scale after the ten-foot profile. */
+
+/* The ten-foot profile and console-grid raise the type scale. The display
+   rule keeps one standardised size, so restore the shared token scale here.
+   A repeated stylesheet import is dropped by the bundler, so the restore
+   has to live in this sheet. */
+/* light-dark() colour pairs follow the display theme, including system. */
+html,
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-display="ten-foot"] {
+  font-size: 100%;
+  --usx-prose-width: 72ch;
+  --usx-touch-min: 48px;
+  --usx-touch-min-sm: 40px;
+  --usx-font-size-xs: 0.75rem;
+  --usx-font-size-sm: 0.875rem;
+  --usx-font-size-base: 1rem;
+  --usx-font-size-lg: 1.125rem;
+  --usx-font-size-xl: 1.25rem;
+  --usx-font-size-2xl: 1.5rem;
+  --usx-font-size-3xl: 2rem;
+  --usx-topbar-height: var(--usx-control-height);
+}
+
+#app {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 100dvh;
+}
+
+body {
+  margin: 0;
+  background: var(--usx-color-background);
+}
+
+.hn-console {
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+.hn-console__topbar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+  min-height: var(--usx-topbar-height);
+}
+
+.hn-console__brandbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--usx-spacing-md);
+  padding: 0 var(--usx-page-padding-inline);
+  min-height: var(--usx-topbar-height);
+}
+
+.hn-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--usx-spacing-sm);
+  color: var(--usx-color-on-surface);
+  font-family: var(--usx-font-family-ui);
+  font-size: var(--usx-font-size-xl);
+  font-weight: var(--usx-font-weight-bold);
+}
+
+.hn-brand .material-symbols-outlined {
+  color: var(--usx-color-primary);
+  font-size: var(--usx-icon-size);
+}
+
+.hn-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--usx-spacing-sm);
+}
+
+.hn-console__tabs {
+  display: flex;
+  inline-size: 100%;
+  max-inline-size: none;
+  margin-inline: 0;
+  padding: 0;
+  justify-content: stretch;
+  overflow: visible;
+}
+
+.hn-console__tabs .usx-tab {
+  flex: 1 1 0;
+}
+
+/* Column, page, and double frames stay centred and start at the top. */
+.hn-frame {
+  inline-size: 100%;
+  max-inline-size: var(--usx-page-max-width);
+  margin-inline: auto;
+  align-content: start;
+  justify-content: start;
+}
+
+.hn-frame--double {
+  max-inline-size: var(--usx-page-2col-max-width);
+}
+
+.hn-console__viewport {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hn-console__viewport > .hn-frame,
+.hn-console__viewport > .surface.hn-frame {
+  align-self: center;
+  block-size: 100%;
+}
+
+.material-symbols-outlined {
+  font-size: var(--usx-icon-size);
+}
+
+/* uico sets a fixed button height. USX owns control height, and poster
+   cards, tiles, and guide rows size to their content. */
+button,
+input:where([type="button"], [type="reset"], [type="submit"]) {
+  height: auto;
+}
+
+.hn-launcher-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--usx-spacing-lg);
+}
+
+.hn-launcher-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--usx-spacing-md);
+}
+
+.hn-launcher-clock {
+  display: flex;
+  align-items: center;
+  gap: var(--usx-spacing-xs);
+  font-size: var(--usx-font-size-lg);
+  font-weight: var(--usx-font-weight-semibold);
+  color: var(--usx-color-on-surface);
+}
+
+.hn-badge--offline {
+  opacity: 0.5;
+}
+
+.hn-launcher {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hn-launcher__tile-icon--info { color: var(--usx-color-info); }
+.hn-launcher__tile-icon--success { color: var(--usx-color-success); }
+.hn-launcher__tile-icon--warning { color: var(--usx-color-warning); }
+.hn-launcher__tile-icon--accent { color: var(--usx-color-accent); }
+
+.hn-launcher__tile-hint,
+.hn-muted {
+  font-size: var(--usx-font-size-sm);
+  color: var(--usx-color-on-surface-muted);
+}
+
+.hn-continue-card {
+  cursor: pointer;
+  text-align: start;
+  width: 100%;
+}
+
+.hn-continue-icon,
+.hn-settings-icon {
+  inline-size: var(--usx-control-height);
+  block-size: var(--usx-control-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--usx-radius-md);
+  background: var(--usx-color-surface-variant);
+  flex-shrink: 0;
+}
+
+.hn-settings-icon--connected {
+  background: color-mix(in srgb, var(--usx-color-success) 15%, transparent);
+}
+
+.hn-strong {
+  font-weight: var(--usx-font-weight-semibold);
+}
+
+.hn-state {
+  padding: var(--usx-spacing-2xl);
+  color: var(--usx-color-on-surface-muted);
+  text-align: center;
+}
+
+.hn-spinner {
+  inline-size: var(--usx-control-height);
+  block-size: var(--usx-control-height);
+  border: var(--usx-border-width-thick) solid var(--usx-color-border);
+  border-top-color: var(--usx-color-primary);
+  border-radius: var(--usx-radius-full);
+  animation: hn-spin 0.8s linear infinite;
+}
+
+@keyframes hn-spin {
+  to { transform: rotate(360deg); }
+}
+
+.hn-poster-wall {
+  padding-block: var(--usx-spacing-lg);
+}
+
+.hn-media-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--usx-page-gap);
+  min-block-size: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.hn-media-catalogue,
+.hn-media-document {
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.hn-media-document {
+  display: flex;
+  flex-direction: column;
+  gap: var(--usx-spacing-md);
+  padding: var(--usx-spacing-md);
+}
+
+.hn-media-document__chrome {
+  display: flex;
+  align-items: center;
+  gap: var(--usx-spacing-md);
+  flex-shrink: 0;
+}
+
+.hn-media-document__chrome .surface__panel-title {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Poster cards are buttons. The shared button padding and inline flex
+   shrink the art, so the card owns its own box. */
+.hn-poster-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  inline-size: 100%;
+  block-size: auto;
+  padding: 0;
+  min-block-size: 0;
+  text-align: start;
+  font-weight: var(--usx-font-weight-medium);
+}
+
+.hn-poster-card__image {
+  flex: 0 0 auto;
+}
+
+.hn-poster-card__image {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--usx-color-surface-variant);
+}
+
+.hn-poster-card__art {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.hn-poster-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 100%;
+  padding: var(--usx-spacing-sm);
+  box-sizing: border-box;
+  background: var(--usx-color-surface-variant);
+  color: var(--usx-color-on-surface);
+  text-align: center;
+}
+
+.hn-poster-fallback__title {
+  font-family: var(--usx-font-family-ui);
+  font-size: var(--usx-font-size-sm);
+  font-weight: var(--usx-font-weight-semibold);
+  line-height: var(--usx-line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.hn-poster-card__image,
+.hn-now-artwork {
+  font-size: var(--usx-font-size-sm);
+}
+
+.hn-poster-card[aria-current="true"] {
+  border-color: var(--usx-color-primary);
+}
+
+.hn-media-surface .surface__header {
+  padding-block: var(--usx-spacing-sm);
+}
+
+.hn-media-surface .hn-media-flow {
+  flex: 1;
+  min-block-size: 0;
+}
+
+.hn-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--usx-page-gap);
+  align-items: start;
+}
+
+.hn-media-document .hn-poster-placeholder,
+.hn-media-document .hn-poster-img,
+.hn-media-document .hn-poster-fallback {
+  inline-size: 100%;
+  max-inline-size: calc(var(--usx-spacing-2xl) * 4);
+  aspect-ratio: 2 / 3;
+  border-radius: var(--usx-radius-lg);
+  border: var(--usx-border-width) solid var(--usx-color-border);
+}
+
+.hn-poster-img {
+  overflow: hidden;
+  border-radius: var(--usx-radius-lg);
+}
+
+.hn-poster-img .hn-poster-card__art,
+.hn-poster-img img {
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.hn-media-document .usx-prose-frame {
+  margin-inline: 0;
+  padding: var(--usx-spacing-md);
+}
+
+.hn-poster-img img {
+  width: 100%;
+}
+
+.hn-poster-placeholder {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  background: var(--usx-color-surface-variant);
+  border-radius: var(--usx-radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--usx-color-on-surface-muted);
+}
+
+.hn-poster-placeholder .material-symbols-outlined {
+  font-size: var(--usx-icon-size-xl);
+}
+
+.hn-detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--usx-spacing-md);
+}
+
+.hn-play-btn {
+  align-self: flex-start;
+}
+
+.surface:has(.hn-now-stage) .surface__header,
+.surface:has(.hn-now-stage) .surface__footer {
+  padding-block: var(--usx-spacing-sm);
+}
+
+.hn-now-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--usx-spacing-sm);
+  padding-block: var(--usx-spacing-sm);
+}
+
+.hn-now-artwork {
+  inline-size: min(100%, calc(var(--usx-control-height) * 2));
+  block-size: calc(var(--usx-control-height) * 2);
+  min-block-size: calc(var(--usx-control-height) * 2);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: var(--usx-radius-lg);
+  border: var(--usx-border-width) solid var(--usx-color-border);
+  background: var(--usx-color-surface-variant);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hn-now-artwork .hn-poster-fallback {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.hn-now-artwork .material-symbols-outlined {
+  font-size: var(--usx-icon-size-xl);
+}
+
+.hn-now-title {
+  font-size: var(--usx-font-size-2xl);
+  text-align: center;
+  margin: 0;
+}
+
+.hn-now-seek {
+  max-inline-size: 40rem;
+  width: 100%;
+}
+
+.hn-seek-meter {
+  width: 100%;
+  block-size: var(--usx-spacing-sm);
+  accent-color: var(--usx-color-primary);
+}
+
+.hn-transport--stage {
+  gap: var(--usx-spacing-lg);
+}
+
+.hn-now-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--usx-spacing-sm);
+}
+
+.hn-transport__btn--hero {
+  inline-size: var(--usx-btn-height-lg);
+  block-size: var(--usx-btn-height-lg);
+}
+
+.hn-scene-tile {
+  min-height: calc(var(--usx-control-height) * 3);
+}
+
+.surface .usx-tabs {
+  overflow: visible;
+  flex-wrap: wrap;
+}
+
+.hn-scene-tile--active {
+  border-color: var(--usx-color-success);
+}
+
+.hn-entity-card {
+  cursor: pointer;
+  width: 100%;
+  text-align: start;
+}
+
+.hn-settings-section {
+  margin-bottom: var(--usx-spacing-xl);
+}
+
+.hn-settings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--usx-spacing-md);
+}
+
+.hn-settings-identity {
+  display: flex;
+  gap: var(--usx-spacing-md);
+  align-items: flex-start;
+}
+
+.hn-settings-title {
+  font-weight: var(--usx-font-weight-semibold);
+  font-size: var(--usx-font-size-lg);
+}
+
+.hn-form {
+  margin-top: var(--usx-spacing-md);
+  padding-top: var(--usx-spacing-md);
+  border-top: var(--usx-border-width) solid var(--usx-color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--usx-spacing-sm);
+}
+
+.hn-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--usx-spacing-xs);
+}
+
+.hn-field__label {
+  font-size: var(--usx-font-size-sm);
+  font-weight: var(--usx-font-weight-medium);
+  color: var(--usx-color-on-surface-muted);
+}
+
+.hn-field-hint {
+  font-size: var(--usx-font-size-xs);
+  color: var(--usx-color-on-surface-muted);
+}
+
+.hn-field-hint a {
+  color: var(--usx-color-primary);
+}
+
+.hn-banner {
+  margin-bottom: var(--usx-spacing-lg);
+}
+
+.hn-connect-btn {
+  margin-top: var(--usx-spacing-md);
+  width: 100%;
+}
+
+.hn-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--usx-spacing-sm);
+}
+
+.hn-tv-guide__slot,
+.hn-tv-guide__program {
+  min-inline-size: calc(var(--usx-spacing-2xl) * 5);
+  flex-shrink: 0;
+}
+
+.hn-tv-guide__program {
+  display: flex;
+  align-items: center;
+  gap: var(--usx-spacing-sm);
+  white-space: nowrap;
+}
+
+.hn-tv-guide__program-title,
+.hn-tv-guide__program-time {
+  white-space: nowrap;
+}
+
+.hn-tv-guide__program-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hn-tv-guide__program-time {
+  flex-shrink: 0;
+}
+
+.hn-tv-guide__slot {
+  text-align: center;
+  font-size: var(--usx-font-size-xs);
+  color: var(--usx-color-on-surface-muted);
+}
+
+.hn-tv-guide__program--empty {
+  min-inline-size: calc(var(--usx-spacing-2xl) * 12);
+  opacity: 0.4;
+}
+
+/* Wide laptop / desktop / smart TV: about 6 columns.
+   9:16 stays the written wide orientation. The live stage remains the
+   existing letterbox until a later pass names a 9:16 canvas. */
+@media (min-aspect-ratio: 3/2) {
+  .hn-poster-wall {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .hn-poster-wall--open {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hn-media-flow--open {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .hn-launcher {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* 4:3 and tighter: one page, 1 to 3 columns by width.
+   The existing 16:9 letterbox leaves too little height for a titled
+   poster row, so the collapsed page uses the viewport. Wide orientation
+   stays recorded as 9:16; the live wide stage stays the 16:9 letterbox. */
+@media (max-aspect-ratio: 4/3) {
+  html[data-display="ten-foot"] .hn-stage {
+    inline-size: 100%;
+    block-size: 100dvh;
+    aspect-ratio: auto;
+  }
+
+  .hn-poster-wall,
+  .hn-launcher,
+  .usx-page--4col,
+  .usx-page--3col {
+    --usx-page-cols: 3;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .hn-media-catalogue .hn-poster-card__image {
+    aspect-ratio: 1 / 1;
+  }
+
+  .hn-media-flow--open .hn-media-catalogue {
+    display: none;
+  }
+}
+
+@media (max-aspect-ratio: 4/3) and (max-width: 936px) {
+  .hn-poster-wall,
+  .hn-launcher,
+  .usx-page--4col,
+  .usx-page--3col,
+  .usx-page--2col {
+    --usx-page-cols: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-aspect-ratio: 4/3) and (max-width: 632px) {
+  .hn-poster-wall,
+  .hn-launcher,
+  .usx-page {
+    --usx-page-cols: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hn-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -44,7 +44,10 @@ export const useMediaStore = defineStore('media', () => {
     try {
       const res = await fetch(`${API}/api/library/media/`)
       const data = await res.json()
-      items.value = data.items || []
+      items.value = (data.items || []).map((item: MediaItem) => ({
+        ...item,
+        poster: typeof item.poster === 'string' && item.poster.trim() ? item.poster : undefined,
+      }))
       categories.value = data.categories || []
     } catch (e) {
       console.warn('Media fetch failed:', e)
