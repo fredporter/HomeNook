@@ -34,7 +34,7 @@ function openDetail(item: MediaItem) {
 </script>
 
 <template>
-  <div class="surface hn-media-surface">
+  <div class="surface hn-media-surface hn-frame">
     <div class="surface__header">
       <h1 class="surface__title">Media Library</h1>
       <p class="surface__description" v-if="media.categories.length">
@@ -82,8 +82,16 @@ function openDetail(item: MediaItem) {
             :aria-current="item.id === openId ? 'true' : undefined"
             @click="openDetail(item)"
           >
-            <div class="hn-poster-card__image">
-              <UIcon :name="item.type === 'movie' ? 'movie' : item.type === 'tv' ? 'tv' : 'music_note'" />
+            <div class="hn-poster-card__image" :class="{ 'hn-poster-card__image--art': Boolean(item.poster) }">
+              <img
+                v-if="item.poster"
+                class="hn-poster-card__art"
+                :src="item.poster"
+                :alt="item.title"
+              />
+              <div v-else class="hn-poster-fallback" role="img" :aria-label="item.title">
+                <span class="hn-poster-fallback__title">{{ item.title }}</span>
+              </div>
             </div>
             <div class="hn-poster-card__meta">
               <div class="hn-poster-card__title">{{ item.title }}</div>

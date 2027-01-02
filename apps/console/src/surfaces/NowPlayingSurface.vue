@@ -11,7 +11,7 @@ const router = useRouter()
 </script>
 
 <template>
-  <div class="surface">
+  <div class="surface hn-frame">
     <div class="surface__header">
       <h1 class="surface__title">Now Playing</h1>
       <p class="surface__description" v-if="media.nowPlaying">
@@ -21,7 +21,16 @@ const router = useRouter()
 
     <div class="surface__content hn-now-stage">
       <div class="hn-now-artwork">
-        <UIcon :name="media.nowPlaying ? 'album' : 'music_note'" />
+        <img
+          v-if="media.nowPlaying?.poster"
+          class="hn-poster-card__art"
+          :src="media.nowPlaying.poster"
+          :alt="media.nowPlaying.title"
+        />
+        <div v-else-if="media.nowPlaying" class="hn-poster-fallback" role="img" :aria-label="media.nowPlaying.title">
+          <span class="hn-poster-fallback__title">{{ media.nowPlaying.title }}</span>
+        </div>
+        <UIcon v-else name="music_note" />
       </div>
 
       <h2 class="hn-now-title">

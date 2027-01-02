@@ -14,7 +14,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="surface">
+  <div class="surface hn-frame">
     <div class="surface__header">
       <h1 class="surface__title">TV Guide</h1>
       <p class="surface__description" v-if="tv.liveOnline">
@@ -63,8 +63,8 @@ onMounted(() => {
                 type="button"
                 :title="prog.overview"
               >
-                <div class="hn-tv-guide__program-title">{{ prog.title }}</div>
-                <div class="hn-tv-guide__program-time">{{ prog.time }}</div>
+                <span class="hn-tv-guide__program-title">{{ prog.title }}</span>
+                <span class="hn-tv-guide__program-time">{{ prog.time }}</span>
               </button>
             </template>
             <div v-else class="hn-tv-guide__program hn-tv-guide__program--empty">

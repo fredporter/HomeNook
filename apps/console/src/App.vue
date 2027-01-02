@@ -60,12 +60,25 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
   <div class="hn-stage">
     <div class="hn-console" @gamepadinput="handleGamepadInput">
       <header class="hn-console__topbar usx-topbar">
-        <div class="hn-brand">
-          <UIcon name="nest_eco_leaf" />
-          <span>HomeNook</span>
+        <div class="hn-console__brandbar">
+          <div class="hn-brand">
+            <UIcon name="nest_eco_leaf" />
+            <span>HomeNook</span>
+          </div>
+
+          <div class="hn-topbar-actions">
+            <button
+              class="usx-btn usx-icon-button"
+              type="button"
+              :aria-label="display.resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+              @click="display.cycleTheme()"
+            >
+              <UIcon :name="display.resolvedTheme === 'dark' ? 'light_mode' : 'dark_mode'" />
+            </button>
+          </div>
         </div>
 
-        <nav class="usx-tabs" aria-label="Surface navigation">
+        <nav class="usx-tabs hn-console__tabs" aria-label="Surface navigation">
           <button
             v-for="route in [
               { path: '/', icon: 'home', label: 'Home' },
@@ -83,17 +96,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
             <span>{{ route.label }}</span>
           </button>
         </nav>
-
-        <div class="hn-topbar-actions">
-          <button
-            class="usx-btn usx-icon-button"
-            type="button"
-            :aria-label="display.resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
-            @click="display.cycleTheme()"
-          >
-            <UIcon :name="display.resolvedTheme === 'dark' ? 'light_mode' : 'dark_mode'" />
-          </button>
-        </div>
       </header>
 
       <main class="hn-console__viewport">

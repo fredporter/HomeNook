@@ -8,8 +8,11 @@ import App from './App.vue'
 import { router } from './router'
 import { useDisplayStore } from './stores/display'
 
-// CSS imports: USX tokens → themes → standard → prose → home-nest.
+// CSS imports: uico seed → USX tokens → themes → standard → prose → home-nest.
 // Tokens resolve through the `@udos/usx-tokens` alias in vite.config.ts.
+// Colour and radius tokens read the uico seed, so that sheet loads first.
+import '@udos/usx-tokens/vendor/uico.css'
+import '@udos/usx-tokens/tokens/tokens-uico.css'
 import '@udos/usx-tokens/tokens/tokens-color.css'
 import '@udos/usx-tokens/tokens/tokens-components.css'
 import '@udos/usx-tokens/tokens/tokens-spacing.css'

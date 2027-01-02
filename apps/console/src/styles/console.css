@@ -6,6 +6,16 @@
    rule keeps one standardised size, so restore the shared token scale here.
    A repeated stylesheet import is dropped by the bundler, so the restore
    has to live in this sheet. */
+/* light-dark() colour pairs follow the display theme, including system. */
+html,
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
 html[data-display="ten-foot"] {
   font-size: 100%;
   --usx-prose-width: 72ch;
@@ -41,6 +51,16 @@ body {
 
 .hn-console__topbar {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0;
+  min-height: var(--usx-topbar-height);
+}
+
+.hn-console__brandbar {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--usx-spacing-md);
@@ -69,16 +89,54 @@ body {
   gap: var(--usx-spacing-sm);
 }
 
-.hn-console__topbar .usx-tabs {
-  overflow: visible;
-  border-bottom: none;
+.hn-console__tabs {
+  display: flex;
+  inline-size: 100%;
+  max-inline-size: none;
+  margin-inline: 0;
   padding: 0;
-  flex: 1;
-  justify-content: center;
+  justify-content: stretch;
+  overflow: visible;
+}
+
+.hn-console__tabs .usx-tab {
+  flex: 1 1 0;
+}
+
+/* Column, page, and double frames stay centred and start at the top. */
+.hn-frame {
+  inline-size: 100%;
+  max-inline-size: var(--usx-page-max-width);
+  margin-inline: auto;
+  align-content: start;
+  justify-content: start;
+}
+
+.hn-frame--double {
+  max-inline-size: var(--usx-page-2col-max-width);
+}
+
+.hn-console__viewport {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hn-console__viewport > .hn-frame,
+.hn-console__viewport > .surface.hn-frame {
+  align-self: center;
+  block-size: 100%;
 }
 
 .material-symbols-outlined {
   font-size: var(--usx-icon-size);
+}
+
+/* uico sets a fixed button height. USX owns control height, and poster
+   cards, tiles, and guide rows size to their content. */
+button,
+input:where([type="button"], [type="reset"], [type="submit"]) {
+  height: auto;
 }
 
 .hn-launcher-shell {
@@ -216,6 +274,7 @@ body {
   align-items: stretch;
   justify-content: flex-start;
   inline-size: 100%;
+  block-size: auto;
   padding: 0;
   min-block-size: 0;
   text-align: start;
@@ -223,7 +282,49 @@ body {
 }
 
 .hn-poster-card__image {
+  flex: 0 0 auto;
+}
+
+.hn-poster-card__image {
+  position: relative;
   inline-size: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--usx-color-surface-variant);
+}
+
+.hn-poster-card__art {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.hn-poster-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 100%;
+  padding: var(--usx-spacing-sm);
+  box-sizing: border-box;
+  background: var(--usx-color-surface-variant);
+  color: var(--usx-color-on-surface);
+  text-align: center;
+}
+
+.hn-poster-fallback__title {
+  font-family: var(--usx-font-family-ui);
+  font-size: var(--usx-font-size-sm);
+  font-weight: var(--usx-font-weight-semibold);
+  line-height: var(--usx-line-height-tight);
+  overflow-wrap: anywhere;
+}
+
+.hn-poster-card__image,
+.hn-now-artwork {
+  font-size: var(--usx-font-size-sm);
 }
 
 .hn-poster-card[aria-current="true"] {
@@ -247,8 +348,24 @@ body {
 }
 
 .hn-media-document .hn-poster-placeholder,
-.hn-media-document .hn-poster-img {
+.hn-media-document .hn-poster-img,
+.hn-media-document .hn-poster-fallback {
+  inline-size: 100%;
   max-inline-size: calc(var(--usx-spacing-2xl) * 4);
+  aspect-ratio: 2 / 3;
+  border-radius: var(--usx-radius-lg);
+  border: var(--usx-border-width) solid var(--usx-color-border);
+}
+
+.hn-poster-img {
+  overflow: hidden;
+  border-radius: var(--usx-radius-lg);
+}
+
+.hn-poster-img .hn-poster-card__art,
+.hn-poster-img img {
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
 }
 
 .hn-media-document .usx-prose-frame {
@@ -258,7 +375,6 @@ body {
 
 .hn-poster-img img {
   width: 100%;
-  border-radius: var(--usx-radius-lg);
 }
 
 .hn-poster-placeholder {
@@ -286,22 +402,39 @@ body {
   align-self: flex-start;
 }
 
+.surface:has(.hn-now-stage) .surface__header,
+.surface:has(.hn-now-stage) .surface__footer {
+  padding-block: var(--usx-spacing-sm);
+}
+
 .hn-now-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--usx-spacing-lg);
+  justify-content: flex-start;
+  gap: var(--usx-spacing-sm);
+  padding-block: var(--usx-spacing-sm);
 }
 
 .hn-now-artwork {
-  inline-size: min(100%, calc(var(--usx-spacing-2xl) * 2));
+  inline-size: min(100%, calc(var(--usx-control-height) * 2));
+  block-size: calc(var(--usx-control-height) * 2);
+  min-block-size: calc(var(--usx-control-height) * 2);
   aspect-ratio: 1;
-  border-radius: var(--usx-radius-2xl);
+  flex-shrink: 0;
+  border-radius: var(--usx-radius-lg);
+  border: var(--usx-border-width) solid var(--usx-color-border);
   background: var(--usx-color-surface-variant);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.hn-now-artwork .hn-poster-fallback {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .hn-now-artwork .material-symbols-outlined {
@@ -333,7 +466,7 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--usx-spacing-md);
+  gap: var(--usx-spacing-sm);
 }
 
 .hn-transport__btn--hero {
@@ -429,7 +562,28 @@ body {
 
 .hn-tv-guide__slot,
 .hn-tv-guide__program {
-  width: 180px;
+  min-inline-size: calc(var(--usx-spacing-2xl) * 5);
+  flex-shrink: 0;
+}
+
+.hn-tv-guide__program {
+  display: flex;
+  align-items: center;
+  gap: var(--usx-spacing-sm);
+  white-space: nowrap;
+}
+
+.hn-tv-guide__program-title,
+.hn-tv-guide__program-time {
+  white-space: nowrap;
+}
+
+.hn-tv-guide__program-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hn-tv-guide__program-time {
   flex-shrink: 0;
 }
 
@@ -440,7 +594,7 @@ body {
 }
 
 .hn-tv-guide__program--empty {
-  width: 540px;
+  min-inline-size: calc(var(--usx-spacing-2xl) * 12);
   opacity: 0.4;
 }
 

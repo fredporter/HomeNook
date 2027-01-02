@@ -44,7 +44,7 @@ async function loadItem(id: string) {
       type: data.type,
       year: data.year,
       rating: data.rating,
-      poster: data.poster,
+      poster: typeof data.poster === 'string' && data.poster.trim() ? data.poster : undefined,
       subtitle: data.subtitle,
     }
     overview.value = data.overview || ''
@@ -107,13 +107,13 @@ function goBack() {
       <p class="hn-muted">Media item not found.</p>
     </div>
 
-    <div v-else class="hn-detail-layout usx-page usx-page--2col">
+    <div v-else class="hn-detail-layout usx-page usx-page--2col hn-frame hn-frame--double">
       <div class="hn-detail-poster">
         <div v-if="item.poster" class="hn-poster-img">
           <img :src="item.poster" :alt="item.title" />
         </div>
-        <div v-else class="hn-poster-placeholder">
-          <UIcon name="movie" />
+        <div v-else class="hn-poster-fallback" role="img" :aria-label="item.title">
+          <span class="hn-poster-fallback__title">{{ item.title }}</span>
         </div>
       </div>
 

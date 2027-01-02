@@ -43,7 +43,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="hn-launcher-shell usx-page usx-page--1col">
+  <div class="hn-launcher-shell usx-page usx-page--1col hn-frame">
     <div class="hn-launcher-status usx-page__span-full">
       <div class="usx-flex-row usx-gap-sm">
         <span v-if="settings.jellyfin.api_key_set" class="usx-badge usx-badge--success">

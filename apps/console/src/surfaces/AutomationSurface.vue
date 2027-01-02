@@ -14,7 +14,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="surface">
+  <div class="surface hn-frame">
     <div class="surface__header">
       <h1 class="surface__title">Automation</h1>
       <p class="surface__description">Home Assistant — devices, scenes, and automations</p>
@@ -36,7 +36,7 @@ onMounted(() => {
       <template v-else>
         <section>
           <h2 class="surface__panel-title">Scenes</h2>
-          <div class="usx-page usx-page--3col">
+          <div class="usx-page usx-page--3col hn-frame">
             <button
               v-for="scene in auto.scenes"
               :key="scene.id"
@@ -54,7 +54,7 @@ onMounted(() => {
 
         <section>
           <h2 class="surface__panel-title">Devices</h2>
-          <div class="usx-page usx-page--3col">
+          <div class="usx-page usx-page--3col hn-frame">
             <button
               v-for="entity in auto.entities"
               :key="entity.id"

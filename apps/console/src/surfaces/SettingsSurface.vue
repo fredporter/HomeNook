@@ -59,7 +59,7 @@ function onCodeFace(event: Event) {
 </script>
 
 <template>
-  <div class="surface">
+  <div class="surface hn-frame">
     <div class="surface__header">
       <h1 class="surface__title">Settings</h1>
       <p class="surface__description">System configuration and connections</p>
@@ -68,7 +68,7 @@ function onCodeFace(event: Event) {
     <div class="surface__content">
       <section class="hn-settings-section">
           <h2 class="surface__panel-title">Display</h2>
-          <div class="usx-page usx-page--2col">
+          <div class="usx-page usx-page--2col hn-frame hn-frame--double">
             <div class="usx-card">
               <div class="hn-settings-title">Colour scheme</div>
               <label class="hn-field">
@@ -183,7 +183,7 @@ function onCodeFace(event: Event) {
         <section class="hn-settings-section">
           <h2 class="surface__panel-title">Connections</h2>
 
-          <div class="usx-page usx-page--2col">
+          <div class="usx-page usx-page--2col hn-frame hn-frame--double">
             <div class="usx-card">
               <div class="hn-settings-head">
                 <div class="hn-settings-identity">
@@ -316,7 +316,7 @@ function onCodeFace(event: Event) {
 
         <section>
           <h2 class="surface__panel-title">System</h2>
-          <div class="usx-page usx-page--2col">
+          <div class="usx-page usx-page--2col hn-frame hn-frame--double">
             <div class="usx-card">
               <div class="hn-settings-identity">
                 <div class="hn-settings-icon">
